@@ -23,3 +23,9 @@ jobs:
       run: |
         echo "sourcecode_dir=project_src" >> $GITHUB_ENV
         echo "manage_ci_dir=manage_ci" >> $GITHUB_ENV
+
+    - name: Checkout CI config
+      uses: actions/checkout@v4
+      with:          
+        ref: ci
+        path: ${{ env.manage_ci_dir }}
