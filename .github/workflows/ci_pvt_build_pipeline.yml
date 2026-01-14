@@ -1,0 +1,25 @@
+name: PVT-Build Pipeline
+
+on:  
+  push:
+    branches: [ "develop" ]
+    paths-ignore:
+     - '.github/**'
+     - '*.md'
+  workflow_dispatch:
+
+env:  
+  PROJECT_BRANCH: develop
+
+jobs:
+  build:
+    name: Build Package
+    runs-on: ubuntu-latest
+    environment:
+      name: pvt
+
+    steps:
+    - name: Setup Home Directories
+      run: |
+        echo "sourcecode_dir=project_src" >> $GITHUB_ENV
+        echo "manage_ci_dir=manage_ci" >> $GITHUB_ENV
