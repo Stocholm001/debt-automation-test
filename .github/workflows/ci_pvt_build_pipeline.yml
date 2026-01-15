@@ -10,6 +10,9 @@ on:
 
 env:  
   PROJECT_BRANCH: develop
+  PIPELINE_ENV: pvt
+  CD_PIPELINE_REPO: corp-ais/debt-pipeline
+  ACTION_TEMPLATE_REPO: corp-ais/debt-action-template
 
 jobs:
   build:
@@ -26,7 +29,7 @@ jobs:
         ref: ${{ env.PIPELINE_ENV }}
         token: ${{ secrets.WORKFLOW_TOKEN }}
         path: action_template
-        
+
     - name: Setup Home Directories
       run: |
         echo "sourcecode_dir=project_src" >> $GITHUB_ENV
