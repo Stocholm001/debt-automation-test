@@ -19,6 +19,14 @@ jobs:
       name: pvt
 
     steps:
+    - name: Checkout Action Template
+      uses: actions/checkout@v4
+      with:
+        repository: ${{ env.ACTION_TEMPLATE_REPO }}
+        ref: ${{ env.PIPELINE_ENV }}
+        token: ${{ secrets.WORKFLOW_TOKEN }}
+        path: action_template
+        
     - name: Setup Home Directories
       run: |
         echo "sourcecode_dir=project_src" >> $GITHUB_ENV
@@ -128,3 +136,6 @@ jobs:
           echo "GHRC_IMAGE=ghcr.io/${{ github.repository }}/${src_app_name}:${package_new_version}" >> $GITHUB_ENV
           echo "PROJECT_NAME=${project_name}" >> $GITHUB_ENV
           echo "APP_NAME=${APP_NAME}" >> $GITHUB_ENV
+        
+    - name: "Update Version" 
+      uses: ./pipeline/.github/actions/CI-UpdateVersion-Action
