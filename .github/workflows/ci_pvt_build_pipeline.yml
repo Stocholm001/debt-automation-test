@@ -159,6 +159,13 @@ jobs:
           echo "::notice::GHRC Package Version : ${{ env.PACKAGE_VERSION }}"
           echo "::notice::Tag Version : v${{ env.TAG_VERSION }}"
 
+    - name: Log in to GHCR
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ secrets.WORKFLOW_USER }}
+        password: ${{ secrets.WORKFLOW_TOKEN }}
+
     - name: Build Docker Images and Push to GHCR
       shell: bash
       run: |
@@ -168,13 +175,6 @@ jobs:
           docker build . -t ${{ env.GHRC_IMAGE }}
           docker images
           docker push ${{ env.GHRC_IMAGE }}
-
-    - name: Log in to GHCR
-      uses: docker/login-action@v3
-      with:
-        registry: ghcr.io
-        username: ${{ secrets.WORKFLOW_USER }}
-        password: ${{ secrets.WORKFLOW_TOKEN }}
     
     - name: "Update Version" 
       uses: ./pipeline/.github/actions/CI-UpdateVersion-Action
