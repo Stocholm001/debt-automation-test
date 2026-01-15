@@ -29,3 +29,96 @@ jobs:
       with:          
         ref: ci
         path: ${{ env.manage_ci_dir }}
+
+    - name: Get pom version      
+      shell: bash
+      run: |
+          echo "STAGE=Get version"
+          cd ${{ env.sourcecode_dir }}
+          git rev-parse --short HEAD
+          GIT_SHA=$(git rev-parse --short HEAD)
+          PACKAGE_VERSION=2.0.0
+          PACKAGE_NAME=debt-automation-test
+          echo "SRC_APP_VERSION=$PACKAGE_VERSION" > ../src_data.txt
+          echo "SRC_APP_NAME=$PACKAGE_NAME" >> ../src_data.txt
+          echo "GIT_SHA=$GIT_SHA" >> ../src_data.txt
+          echo "APP_NAME=${PACKAGE_NAME}" >> $GITHUB_ENV
+          cat ../src_data.txt
+
+    - name: Generate Build Number
+      shell: bash      
+      run: |
+        echo "STAGE=Generate Build Number"
+        cd ${{ env.manage_ci_dir }}        
+        if [ ! -d ci/${{ env.PIPELINE_ENV }} ]
+        then
+          echo "Creating directory ci/${{ env.PIPELINE_ENV }}"
+          mkdir -p ci/${{ env.PIPELINE_ENV }}
+        fi        
+        cd ci/${{ env.PIPELINE_ENV }}        
+        version_file="${{ env.APP_NAME }}.txt"
+        if [ ! -f ${version_file} ]
+        then
+          echo BUILD_NUMBER=0 > ${version_file}
+        fi                
+        echo "Verify version before changed"
+        cat ${version_file}
+        app_build_num=$(cat ${version_file}|grep '^BUILD_NUMBER'|awk -F'=' '{print($2)}' )        
+        ((app_build_num=app_build_num+1))
+        echo BUILD_NUMBER=${app_build_num} > ${version_file}        
+        echo "Verify version after changed"
+        cat ${version_file}
+        echo "APP_BUILD_NUMBER=${app_build_num}" >> $GITHUB_ENV
+        version_path=${{ env.manage_ci_dir }}/ci/${{ env.PIPELINE_ENV }}
+        echo "ci_version_path=${version_path}" >> $GITHUB_ENV
+        echo "ci_version_file=${version_file}" >> $GITHUB_ENV
+
+    - name: Generate new version
+      shell: bash
+      run: |
+          echo "STAGE=Generate new version"
+          cat src_data.txt
+          src_app_name=$(cat src_data.txt|grep '^SRC_APP_NAME'|awk -F'=' '{print($2)}' )
+          src_version=$(cat src_data.txt|grep '^SRC_APP_VERSION'|awk -F'=' '{print($2)}' )
+          git_sha=$(cat src_data.txt|grep '^GIT_SHA'|awk -F'=' '{print($2)}' )
+          echo "src_version=${src_version}"
+          major_version=$(echo ${src_version}|awk -F'-' '{print($1)}'|awk -F'.' '{print($1)}')
+          minor_version=$(echo ${src_version}|awk -F'-' '{print($1)}'|awk -F'.' '{print($2)}')
+          cur_build_version=$(echo ${src_version}|awk -F'-' '{print($1)}'|awk -F'.' '{print($3)}')
+
+          src_new_version="${major_version}.${minor_version}.${cur_build_version}-${{ env.project_env }}-${{ env.APP_BUILD_NUMBER }}"
+          package_new_version="${{ env.project_env }}-${major_version}.${minor_version}.${cur_build_version}"
+          image_new_version="${{ env.project_env }}-${major_version}.${minor_version}.${cur_build_version}-${{ env.APP_BUILD_NUMBER }}"
+          tag_new_version="${major_version}.${minor_version}.${cur_build_version}-${{ env.project_env }}-${{ env.APP_BUILD_NUMBER }}"
+
+          project_name=$(echo ${{ github.repository }} | awk -F '/' '{print($2)}')
+                    
+          echo "SRC_VERSION=${src_new_version}" >> ${{ env.ci_version_path }}/${{ env.ci_version_file }}
+          echo "IMAGE_VERSION=${image_new_version}" >> ${{ env.ci_version_path }}/${{ env.ci_version_file }}
+          echo "PACKAGE_VERSION=${package_new_version}" >> ${{ env.ci_version_path }}/${{ env.ci_version_file }}          
+          echo "APP_NAME=${src_app_name}" >> ${{ env.ci_version_path }}/${{ env.ci_version_file }}
+          echo "SRC_REPO=${{ github.repository }}" >> ${{ env.ci_version_path }}/${{ env.ci_version_file }}
+          echo "SRC_BRANCH=${{ env.PROJECT_BRANCH }}" >> ${{ env.ci_version_path }}/${{ env.ci_version_file }}
+          echo "GHRC_IMAGE=ghcr.io/${{ github.repository }}/${src_app_name}:${package_new_version}" >> ${{ env.ci_version_path }}/${{ env.ci_version_file }}
+          
+          BUILD_DATE=$(date +"%Y-%m-%d %T")
+          echo $BUILD_DATE
+          
+          sed -i "s/\"version\": \"${src_version}\"/\"version\": \"${src_new_version}\"/" ${{ env.sourcecode_dir }}/package.json
+          
+          echo "{}" | jq . 
+          jq --arg date "$BUILD_DATE" '.buildDate=$date' ${{ env.sourcecode_dir }}/package.json > ${{ env.sourcecode_dir }}/package_tmp.json
+
+          mv ${{ env.sourcecode_dir }}/package.json ${{ env.sourcecode_dir }}/package_backup.json 
+          mv ${{ env.sourcecode_dir }}/package_tmp.json ${{ env.sourcecode_dir }}/package.json 
+          echo "----------------------------------------"
+          cat ${{ env.sourcecode_dir }}/package.json
+          echo "----------------------------------------"
+          
+          echo "SRC_VERSION=${src_new_version}" >> $GITHUB_ENV
+          echo "IMAGE_VERSION=${image_new_version}" >> $GITHUB_ENV
+          echo "PACKAGE_VERSION=${package_new_version}" >> $GITHUB_ENV
+          echo "TAG_VERSION=${tag_new_version}" >> $GITHUB_ENV
+          echo "GHRC_IMAGE=ghcr.io/${{ github.repository }}/${src_app_name}:${package_new_version}" >> $GITHUB_ENV
+          echo "PROJECT_NAME=${project_name}" >> $GITHUB_ENV
+          echo "APP_NAME=${APP_NAME}" >> $GITHUB_ENV
