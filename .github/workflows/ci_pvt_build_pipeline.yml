@@ -47,6 +47,15 @@ jobs:
         ref: ci
         path: ${{ env.manage_ci_dir }}
 
+    - name: Setup Action Template
+      run: |
+        mkdir -p pipeline/.github/actions
+        ls -l
+        cp -R action_template/actions/${{ env.PIPELINE_ENV }}/* pipeline/.github/actions/
+
+    - name: "Setup Variable" 
+      uses: ./pipeline/.github/actions/CI-SetupVariable-Action
+
     - name: Get pom version      
       shell: bash
       run: |
