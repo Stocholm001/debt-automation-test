@@ -181,6 +181,7 @@ jobs:
   repo-dispatch:
     name: Repository Dispatch
     runs-on: ubuntu-latest
+    needs: [build]
     environment:
       name: pvt
       url: ${{ steps.dispatch-result.outputs.cd_pipeline_url }}
