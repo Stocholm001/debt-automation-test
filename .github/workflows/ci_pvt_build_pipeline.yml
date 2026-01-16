@@ -153,7 +153,6 @@ jobs:
       shell: bash
       run: |
           echo "STAGE=Set Annotations"
-          echo "::notice::App Version : ${{ env.POM_VERSION }}"
           echo "::notice::App Image : ${{ env.GHRC_IMAGE }}"
           echo "::notice::App Image Version : ${{ env.IMAGE_VERSION }}"
           echo "::notice::GHRC Package Version : ${{ env.PACKAGE_VERSION }}"
@@ -178,3 +177,29 @@ jobs:
     
     - name: "Update Version" 
       uses: ./pipeline/.github/actions/CI-UpdateVersion-Action
+
+  repo-dispatch:
+    name: Repository Dispatch
+    runs-on: ubuntu-latest
+    environment:
+      name: pvt
+      url: ${{ steps.dispatch-result.outputs.cd_pipeline_url }}
+      
+    steps:
+      - name: Setup CD Pipeline URL
+        id: dispatch-result
+        shell: bash
+        run: |
+          project_name=$(echo ${{ github.repository }} | awk -F '/' '{print($2)}')
+          echo "PROJECT_NAME=${project_name}" >> $GITHUB_ENV          
+          CD_EVENT_TYPE=repo-dispatch-${{ env.PIPELINE_ENV }}-deploy-app-image
+          echo "CD_EVENT_TYPE=${CD_EVENT_TYPE}" >> $GITHUB_ENV
+          echo "::set-output name=cd_pipeline_url::https://github.com/${{ env.CD_PIPELINE_REPO }}/actions/workflows/${CD_EVENT_TYPE}.yml"
+          
+      - name: Repository Dispatch
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.WORKFLOW_TOKEN }}
+          repository: ${{ env.CD_PIPELINE_REPO }}
+          event-type: ${{ env.CD_EVENT_TYPE }}
+          client-payload: '{"ref": "${{ env.PROJECT_BRANCH }}", "sha": "${{ github.sha }}","repo_name":"${{ env.PROJECT_NAME }}"}'
