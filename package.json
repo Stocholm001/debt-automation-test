@@ -9,6 +9,10 @@
   "license": "ISC",
   "devDependencies": {
     "@playwright/test": "^1.57.0",
-    "@types/node": "^25.0.8"
+    "@types/node": "^25.0.8",
+    "dotenv": "^17.2.3"
+  },
+  "dependencies": {
+    "oracledb": "^6.10.0"
   }
 }
