@@ -1,0 +1,45 @@
+{
+  "cookies": [
+    {
+      "name": "JSESSIONID",
+      "value": "A50596CBB252E1367D1A550DD81C99468C4082011A2922C9BDEACE501B05BDD06A175249F5229BA4C553D2E616CAFB39478C19AFDEAB700379B9AAC0C2D092FE3463A8CE431E444469605846AEB3C1E513DA7FA0551A64BBF9B79F259FEF31798A1D04A8C0A56AD9F9070486930D5013202B799009A51DB1CBA57042EF6C7556",
+      "domain": "test-ids.ais.co.th",
+      "path": "/authenticationendpoint",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ROUTEID",
+      "value": ".isNode3",
+      "domain": "test-ids.ais.co.th",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "commonAuthId",
+      "value": "acc82071-a77c-4ae8-9dfe-6a0e9a9512e9",
+      "domain": "test-ids.ais.co.th",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "opbs",
+      "value": "35cf75c9-4a15-4e92-92b9-0c065f2099df",
+      "domain": "test-ids.ais.co.th",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}
