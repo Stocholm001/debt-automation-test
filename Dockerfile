@@ -1,20 +1,14 @@
-# ใช้ image ที่มี browser + deps ครบอยู่แล้ว
 FROM mcr.microsoft.com/playwright:v1.46.0-jammy
 
 WORKDIR /app
 
-# ติดตั้ง dependencies ก่อน (cache ได้ดี)
-COPY package*.json ./
+# ให้สิทธิ์ /app กับ pwuser (มีใน playwright image ส่วนใหญ่)
+RUN mkdir -p /app && chown -R pwuser:pwuser /app
+
+COPY --chown=pwuser:pwuser package*.json ./
 RUN npm ci --no-audit --no-fund
 
-# copy source tests
-COPY . .
+COPY --chown=pwuser:pwuser . .
 
-# ปิดการเปิด report อัตโนมัติ
 ENV CI=true
-
-ENV TZ "Asia/Bangkok"
-
-USER root
-
-CMD ["tail", "-f", "/dev/null"]
+CMD ["sh", "-c", "tail -f /dev/null"]
