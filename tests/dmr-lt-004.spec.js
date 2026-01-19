@@ -1,9 +1,10 @@
-// @ts-check
+require('dotenv').config();
+
 import { test, expect } from '@playwright/test';
 const { maxSeq } = require('../helpers/db/criteriaRepo');
 
 test('search', async ({ page }) => {
-  await page.goto('https://test-ids.ais.co.th/oauth2/authorize?client_id=ToRTfIhhXampl_bo3EMb9P6ZL8sa&scope=openid&response_type=code&redirect_uri=https://sit-debt-web.intra.ais/auth/authentication');
+  await page.goto(process.env.APP_URL);
 
   await page.getByRole('button', { name: 'Letter' }).click();
   await page.getByRole('button', { name: 'Report' }).click();
@@ -19,5 +20,5 @@ test('search', async ({ page }) => {
   
   await page.getByRole('button', { name: 'Search' }).click();
 
-  await expect(max).toBe('690100011');
+  await expect(max).toBe('690100006');
 });
