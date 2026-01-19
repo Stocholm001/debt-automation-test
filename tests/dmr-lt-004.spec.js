@@ -18,4 +18,6 @@ test('search', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Report Seq :' }).fill(max.toString());
   
   await page.getByRole('button', { name: 'Search' }).click();
+
+  await expect(max).toBe('690100011');
 });
