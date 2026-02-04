@@ -1,5 +1,9 @@
 const fs = require('fs');
 
+
+
+const FILE_PATH = 'storage/criteria.json';
+
 function saveCriteriaId(criteriaId) {
   fs.writeFileSync(
     'storage/criteria.json',
@@ -20,4 +24,7 @@ function loadCriteriaId() {
 
 
 
-module.exports = { saveCriteriaId, loadCriteriaId };
+module.exports = { saveCriteriaId, loadCriteriaId,  };
+
+
+

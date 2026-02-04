@@ -1,5 +1,5 @@
 {
-  "name": "debt-automation-test",
+  "name": "playwright-demo",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -8,11 +8,14 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@playwright/test": "^1.57.0",
-    "@types/node": "^25.0.8",
-    "dotenv": "^17.2.3"
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^24.10.1"
   },
   "dependencies": {
+    "dotenv": "^17.2.3",
+    "googleapis": "^105.0.0",
+    "imap-simple": "^5.1.0",
+    "mailparser": "^3.9.0",
     "oracledb": "^6.10.0"
   }
 }

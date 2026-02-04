@@ -24,7 +24,7 @@ async function expectDialog(page, { title, message, timeout = 15000 }) {
     await expect(dialog.locator('h6')).toContainText(message);
   }
 
-  return dialog; // เผื่ออยาก chain ต่อ (กดปิด ฯลฯ)
+  return dialog; 
 }
 
 module.exports = { expectDialog };

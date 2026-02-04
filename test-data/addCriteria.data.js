@@ -1,8 +1,27 @@
 const { expect } = require('@playwright/test');
+const { CRITERIA_TYPE, 
+        DEVICE_OPTIONS, 
+        NEGO_OPTIONS,
+        WOC_OPTIONS,
+        EXEMPT_OPTIONS,  
+        todayPlusDaysLocalYYYYMMDD
+        } = require('../test-data/variableCriteria.js');
 
 
 
 module.exports = {
+    criteriaType: {
+        //value: CRITERIA_TYPE.LOADTEXT
+        value: CRITERIA_TYPE.CRITERIA
+
+    },
+
+    autoAssign: {
+        //value: true
+        value: true
+
+    },
+
     ModeField: {
         value:
             // 'TSC',
@@ -33,9 +52,9 @@ module.exports = {
             // 'XX : No Region Code',
 
         ]
-
-        
     },
+
+
     CompanyCode: {
         value:[
             // 'Select All',
@@ -99,6 +118,179 @@ module.exports = {
         ]
         
     },
+
+
+    ByPassExemptCode76: {
+        value: false
+        
+    },
+
+
+    BroadbandCheckbox: {
+        value: true
+    },
+
+
+    CollectionSegmentOptions:{
+        value:[
+            // 'ALL',
+            // 'A45',
+            'A45-B',
+            'A60-AA',
+            'A60-D',
+            //'Corp-Ps',
+            'A60-SP',
+            
+        ]
+    },
+
+    DeviceContractRadio:{
+        value:
+            //DEVICE_OPTIONS.DeviceContractOnly,
+            DEVICE_OPTIONS.NonDeviceContract,
+            // DEVICE_OPTIONS.ALL,
+
+    },
+
+    DebtAmount:{
+        From:{
+            value: '1000'
+        },
+
+        To:{
+            value: '10000'
+        }
+    },
+
+    DebtAge:{
+        From:{
+            value: '1'
+        },
+
+        To:{
+            value: '10'
+        }
+    },
+
+    unAssignDat:{
+        value: '5'
+    },
+
+
+    CheckLockMode:{
+        value: false,
+        // value: false,
+    },
+
+
+    
+    CreditTerm:{
+        value: false,
+        // value: false,
+    },
+
+
+    suspendDateField: {
+        value: 
+                todayPlusDaysLocalYYYYMMDD(0),
+                //'2026-01-21'            
+                
+    },    
+
+
+    ivrRobotFlag: {
+        value: true
+
+    },
+
+
+    NegoRadioButton:{
+        value:
+            //NEGO_OPTIONS.Nego,
+            NEGO_OPTIONS.NotNego,
+            // NEGO_OPTIONS.ALL,
+
+    },
+
+    WocRadioButton:{
+        value:
+            //WOC_OPTIONS.Woc,
+            WOC_OPTIONS.NotWoc,
+            // WOC_OPTIONS.ALL,
+
+    },
+
+    ExemptRadioButton:{
+        value:
+            //EXEMPT_OPTIONS.ExemptOnly,
+            EXEMPT_OPTIONS.NotExempt,
+            // EXEMPT_OPTIONS.ALL,
+
+    },
+
+
+    BARegisterDate:{
+        From:{
+            value:'1993-02-20'
+        },
+        To:{
+            value:'2026-02-05'
+        }
+    },
+
+        
+    CARegisterDate:{
+        From:{
+            value:'1993-02-20'
+        },
+        To:{
+            value:'2026-02-05'
+        }
+    },    
+
+
+    CategoryAndSubCategory:{
+        B: ['B/SME', 'B/KEY'], // 'B/SME', 'B/KEY'
+        E: ['E/ROY', 'E/TOT'], // 'E/ROY', 'E/TOT'
+        G: ['G/EMB', 'G/NON', 'G/GOV', 'G/STA'],   // 'G/EMB', 'G/NON', 'G/GOV', 'G/STA'
+        I: ['I/AIS'], // 'I/AIS', 'I/PRE'
+        R: ['R/FOR', 'R/THA'], // 'R/FOR', 'R/THA'
+    },
+
+
+    AssignJobField:{
+        value: 'PRE-DD',
+        // value: 'POST-DD'
+    },
+
+
+    MsgID:{
+        Main:[
+            'MSAD000395',
+        ],
+        Second:[
+            'MSAD000249',
+            'MSAD000378',
+            'MSAD000389',
+        ]
+    },
+
+    
+
+        
+    
+
+
+
+    runStartDat: {
+        From: 
+                todayPlusDaysLocalYYYYMMDD(0),
+                //'2026-01-21'            
+        To: 
+                todayPlusDaysLocalYYYYMMDD(0),
+                //'2026-01-30',
+                
+    },        
 
       
       
