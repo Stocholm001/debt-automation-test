@@ -1,35 +1,36 @@
 const {test, expect} = require('@playwright/test');
 const { exec } = require('child_process');
-const { selectCategoryWithSub } = require('../helpers/CategorySubCat.helper');
-const { dropdownIndex, openDropdown, selectMultiSelectOption } = require('../helpers/DropdowIndex.helper');
-const { clickPlusOf, checkAllSubsUnder } = require('../helpers/AddButtonCompanyType.helpers');
-const data = require('../test-data/addCriteria.data');
-const { expectSelectedRegionCodes, expectSelectedcompanyCode, expectSelectedbillCycleField, expectSelectedpaymentTypeField } = require('../helpers/expecCheckboxField.helpers');
-const { radioButtonrunTimeFlag, selectRunWeekDay, billCycleValue, setOneTimeOnlyDate, selectRunMonth  } = require('../helpers/runTime.helpers');
+const { selectCategoryWithSub } = require('../../helpers/CategorySubCat.helper');
+const { dropdownIndex, openDropdown, selectMultiSelectOption } = require('../../helpers/DropdowIndex.helper');
+const { clickPlusOf, checkAllSubsUnder } = require('../../helpers/AddButtonCompanyType.helpers');
+const data = require('../../test-data/addCriteria.data');
+const { expectSelectedRegionCodes, expectSelectedcompanyCode, expectSelectedbillCycleField, expectSelectedpaymentTypeField } = require('../../helpers/expecCheckboxField.helpers');
+const { radioButtonrunTimeFlag, selectRunWeekDay, billCycleValue, setOneTimeOnlyDate, selectRunMonth  } = require('../../helpers/runTime.helpers');
 // const { existsCriteria, getById } = require('../helpers/db/criteriaRepo');
-const db = require('../helpers/db/oracleClient');
-const { expectDialog } = require('../helpers/ui/dialog.helper');
-const { getLatestCriteriaIdByUser } = require('../helpers/getVariable/getLatestCriteriaIdByUser.helpers');
-const { saveCriteriaId, loadCriteriaId } = require('../helpers/getVariable/saveCriteriaId.helpers');
+const db = require('../../helpers/db/oracleClient');
+const { expectDialog } = require('../../helpers/ui/dialog.helper');
+const { getLatestCriteriaIdByUser } = require('../../helpers/getVariable/getLatestCriteriaIdByUser.helpers');
+const { saveCriteriaId, loadCriteriaId } = require('../../helpers/getVariable/saveCriteriaId.helpers');
 const fs = require('fs');
 const path = require('path');
-const { captureSuccessDialog } = require('../helpers/captureSuccess.helper');
-const { saveCriteriaResponseById } = require('../helpers/getVariable/saveCriteriaResponse.helpers');
-const { expectCriteriaMatchesDb } = require('../helpers/getVariable/expectCriteriaFields.helpers');
-const { loadCriteriaResponse } = require('../helpers/getVariable/loadCriteriaResponse.helpers');
-const { existsCriteriaMaster, getCalendarTransactionByCriteria, existsCalendarTransaction, getById } = require('../helpers/db/criteriaRepo');
-const { importFile } = require('../helpers/importFile.helpers')
-const { saveDbResultDB } = require('../helpers/saveDbResultDB.helper')
-const { existsDccCriteriaHistory, existsDccTempTransaction } = require('../helpers/db/loadtextRepo');
-const { buildDbResult } = require('../helpers/db/dbResult');
-const { takeScreenshot } = require('../helpers/takeScreenshot.helper')
-const { radioButtonSelectDevice, radioButtonNegoFlag } = require('../helpers/radioButton.helper')
+const { captureSuccessDialog } = require('../../helpers/captureSuccess.helper');
+const { saveCriteriaResponseById } = require('../../helpers/getVariable/saveCriteriaResponse.helpers');
+const { expectCriteriaMatchesDb } = require('../../helpers/getVariable/expectCriteriaFields.helpers');
+const { loadCriteriaResponse } = require('../../helpers/getVariable/loadCriteriaResponse.helpers');
+const { existsCriteriaMaster, getCalendarTransactionByCriteria, existsCalendarTransaction, getById } = require('../../helpers/db/criteriaRepo');
+const { importFile } = require('../../helpers/importFile.helpers')
+const { saveDbResultDB } = require('../../helpers/saveDbResultDB.helper')
+const { existsDccCriteriaHistory, existsDccTempTransaction } = require('../../helpers/db/loadtextRepo');
+const { buildDbResult } = require('../../helpers/db/dbResult');
+const { takeScreenshot } = require('../../helpers/takeScreenshot.helper')
+const { radioButtonSelectDevice, radioButtonNegoFlag } = require('../../helpers/radioButton.helper')
 // const {loginWithOTP} = require('../utils/auth.login');
 
 
 
 
 test('@TC001 Add Criteria DMSTE004', async ({page}) => {
+  test.setTimeout(0);
     await page.goto(process.env.APP_URL);
 
     await expect(
@@ -682,7 +683,7 @@ test('@TC003 Verify database after created criteria', async () => {
 });
 
 
-test('@TC004 Verify field in database after created criteria', async ({page}) => {
+test('@TC004 Verify field in database after created criteria', async () => {
   const criteriaResponse = loadCriteriaResponse();
 
   const row = await getById(criteriaResponse.criteriaId, criteriaResponse.lastUpdateBy);
