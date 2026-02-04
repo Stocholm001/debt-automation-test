@@ -11,8 +11,8 @@ const { CRITERIA_TYPE,
 
 module.exports = {
     criteriaType: {
-        //value: CRITERIA_TYPE.LOADTEXT
-        value: CRITERIA_TYPE.CRITERIA
+        value: CRITERIA_TYPE.LOADTEXT
+        //value: CRITERIA_TYPE.CRITERIA
 
     },
 
