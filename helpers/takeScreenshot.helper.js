@@ -17,6 +17,8 @@ async function takeScreenshot(page, fileName, options = {}) {
     'TC001-save-success-fullpage'
   );
 
+  
+
   fs.mkdirSync(baseDir, { recursive: true });
 
   const screenshotPath = path.join(baseDir, fileName);
