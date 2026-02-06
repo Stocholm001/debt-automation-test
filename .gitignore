@@ -10,7 +10,7 @@ node_modules/
 
 
 # Secrets / OAuth
-#.env
+.env
 credentials/credentials.json
 credentials/token.json
 storage/auth.json
