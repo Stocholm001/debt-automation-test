@@ -38,12 +38,3 @@ module.exports = { existsDccCriteriaHistory, existsDccTempTransaction };
 
 
 
-
-
-
-
-module.exports = { existsDccCriteriaHistory, existsDccTempTransaction }
-
-
-
-

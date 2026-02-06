@@ -82,7 +82,7 @@ module.exports = {
     
     companyTypemulltiSelect: {
         ComCode: [
-                // 'AIR',
+                 //'AIR',
                 'AWN'
             ],
          ComType: [
@@ -275,6 +275,10 @@ module.exports = {
         ]
     },
 
+    filePath:{
+        value: 'C:\\Users\\aloab571\\Documents\\Test1.txt',
+
+    },
     
 
         

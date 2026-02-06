@@ -23,7 +23,8 @@ const { saveDbResultDB } = require('../../helpers/saveDbResultDB.helper')
 const { existsDccCriteriaHistory, existsDccTempTransaction } = require('../../helpers/db/loadtextRepo');
 const { buildDbResult } = require('../../helpers/db/dbResult');
 const { takeScreenshot } = require('../../helpers/takeScreenshot.helper')
-const { radioButtonSelectDevice, radioButtonNegoFlag } = require('../../helpers/radioButton.helper')
+const { radioButtonSelectDevice, radioButtonNegoFlag } = require('../../helpers/radioButton.helper');
+const { time } = require('console');
 // const {loginWithOTP} = require('../utils/auth.login');
 
 
@@ -67,14 +68,13 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     await expectSelectedcompanyCode(page, data.CompanyCode.value);
     await page.getByText('Add criteria').click();
     
-  
-
 
     //companyType Field
     await page.locator('#companyType').click();
     await clickPlusOf(page, data.companyTypemulltiSelect.ComCode, data.companyTypemulltiSelect.ComType); 
     // await checkAllSubsUnder(page, data.companyTypeAll.value);
-
+    
+    await page.pause();
 
     
     // await page.getByRole('checkbox', {name: 'AWN'}).check();
@@ -198,43 +198,12 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
 
     //LockMode(TS,TSC,THR,THB) Field
-    // async function LockMode(page , shouldCheck = true) {
-    //   const checkbox = page.locator('#checkLockModeFlag-input')
-
-    //   if (shouldCheck) {
-    //     if (!(await checkbox.isChecked())) {
-    //       await checkbox.check();
-    //     }
-    //   } else {
-    //     if (await checkbox.isChecked()) {
-    //       await checkbox.uncheck();
-    //     }
-    //   }
-
-    // }
     if(data.CheckLockMode.value === true){
       await page.locator('#checkLockModeFlag-input').check();
     }
 
-    // await LockMode(page, false);
-
-
+    
     //(+Credit Term) Field
-    // async function CreditTerm(page , shouldCheck = true) {
-    //   const checkbox = page.locator('#creditTremFlag-input')
-
-    //   if (shouldCheck) {
-    //     if (!(await checkbox.isChecked())) {
-    //       await checkbox.check();
-    //     }
-    //   } else {
-    //     if (await checkbox.isChecked()) {
-    //       await checkbox.uncheck();
-    //     }
-    //   }
-    // }
-    // await CreditTerm(page, false);
-
     if(data.CreditTerm.value === true){
       await page.locator('#creditTremFlag-input').check();
     }
@@ -265,26 +234,10 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
 
     //Send IVR Robot Checkbox
-    // async function SendIVRRobot(page , shouldCheck = true) {
-    //   const checkbox = page.locator('#ivrRobotFlag-input')
-
-    //   if (shouldCheck) {
-    //     if (!(await checkbox.isChecked())) {
-    //       await checkbox.check();
-    //     }
-    //   } else {
-    //     if (await checkbox.isChecked()) {
-    //       await checkbox.uncheck();
-    //     }
-    //   }
-
-    // }
     if(data.ivrRobotFlag.value === true) {
       await page.locator('#ivrRobotFlag-input').check();
     }
-    // await SendIVRRobot(page, false);
-
-
+  
 
     //Radio button in Nego(Y, N, A)
     await radioButtonNegoFlag(page, data.NegoRadioButton.value);
@@ -395,7 +348,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     await page.getByRole('button', {name: ' Submit '}).click();
     
  
-    // ===== Msg ID (Second) : ทำเฉพาะตอนเป็น Mandatory*
+    // Msg ID (Second) : ทำเฉพาะตอนเป็น Mandatory*
     const msgSecondLabel = page.locator('label', { hasText: 'Msg ID (Second)' });
     const isMsgSecondRequired = await msgSecondLabel.locator('text=*').isVisible().catch(() => false);
     
@@ -412,7 +365,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     
       await page.getByRole('button', { name: /Submit/i }).click();
     
-      // ถ้าเจอ Data not found → ปิด dialog ของมัน แล้วไปตัวถัดไป
+      // ถ้าเจอ Data not found > ปิด dialog ของมัน แล้วไปตัวถัดไป
       const warn = page.locator('mat-dialog-container', {
       has: page.getByText(/Data not found/i),
       });
@@ -453,10 +406,10 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
       //import file
       if(data.criteriaType.value) {
-        await importFile(page, 'C:\\Users\\aloab571\\Documents\\Test1.txt');
+        await importFile(page, data.filePath.value);
       }
       
-      
+      await page.pause();
       //ScrollToBARegisterDate Field
       const ScrollToTop = page.getByText('Frequency');
       await ScrollToTop.scrollIntoViewIfNeeded();
@@ -467,7 +420,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       await page.getByText('Frequency').click();
 
 
-    if (!data.criteriaType.value) {
+      if (!data.criteriaType.value) {
       //Run Time option
         await radioButtonrunTimeFlag(page, 'D');
 
@@ -480,7 +433,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
         // await billCycleValue(page, '14');
         // await page.getByRole('button', {name: ' Submit '}).click();
 
-    }
+      }
 
 
 			//runStartDatFrom and runStartDatTo
@@ -514,6 +467,38 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       
       }
 
+      //Verify error
+			await page.evaluate(() => {
+				const input = document.querySelector('#oneTimeOnlyDate');
+				input.value = '2024-01-01';
+				input.dispatchEvent(new Event('input', { bubbles: true }));
+				input.dispatchEvent(new Event('change', { bubbles: true }));
+				input.dispatchEvent(new Event('blur', { bubbles: true }));
+			});
+
+      await page.getByRole('button', {name: ' Save '}).click();
+
+      const popupError = page.getByRole('dialog');
+      await expect(popupError.getByText('Error')).toBeVisible();
+
+      await takeScreenshot(
+        page,
+        'TC001-save-error-fullpage.png',
+        { fullPage: true }
+      );
+      
+      await page.getByRole('button', {name: ' Close '}).click();
+      
+      const today = new Date().toISOString().split('T')[0];
+			await page.evaluate(({today}) => {
+				const input = document.querySelector('#oneTimeOnlyDate');
+				input.value = today ;
+				input.dispatchEvent(new Event('input', { bubbles: true }));
+				input.dispatchEvent(new Event('change', { bubbles: true }));
+				input.dispatchEvent(new Event('blur', { bubbles: true }));
+			},{today});
+
+      
       
       if (!data.criteriaType.value) {
         
@@ -533,6 +518,8 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
       await page.getByRole('button', {name: ' Save '}).click();
       await page.pause();
+
+
       const popup = page.getByRole('dialog');
       await expect(popup.getByText('Do you want to save data?')).toBeVisible();
       await page.getByRole('button', {name: ' Yes '}).click();
@@ -550,10 +537,6 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
         {fullPage: true}
       );
       
-      // await page.screenshot({
-      //   path:'screenshots/TC001-save-success-fullpage.png',
-      //   fullPage:true
-      // })
 
       await page.getByRole('button', {name: 'Close'}).click();
 
@@ -575,10 +558,8 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
 
 test('@TC002 Verify search functionality by Criteria ID', async ({page}) => {
- 
+    test.setTimeout(0);
       await page.goto(process.env.APP_URL);
-      // await page.waitForLoadState('networkidle');
-      // await page.getByText('OTP Login').click();
   
       await expect(
       page.getByText('SMS/IVR')
@@ -588,16 +569,32 @@ test('@TC002 Verify search functionality by Criteria ID', async ({page}) => {
       await page.getByRole('button', {name: 'Transaction'}).click();
       await page.getByText('DMSTE004 Set Criteria Master').click();
 
-      //Search Function
+      //Search Function Negative Case
       const criteriaId = loadCriteriaId();
+      const criteriaIdNotFount = '999';
       await page.locator('#modeId').selectOption(data.ModeField.value);
-      await page.locator('#criteriaId').fill(String(criteriaId));
+      
+      await page.locator('#criteriaId').fill(criteriaIdNotFount)
+      await page.getByRole('button', { name: 'Search' }).click();
 
+      const popupError = page.getByRole('dialog');
+      await expect(popupError.getByText('Warning')).toBeVisible();
+      await expect(popupError.getByText('Data not found')).toBeVisible();
+
+      await takeScreenshot(
+        page,
+        'TC002-Search-Not-Data',
+        {fullPage: true}
+
+      );
+      await page.getByRole('button', {name: 'Close'}).click();
+      
+      //Search Function Positive Case
+      await page.locator('#criteriaId').fill(String(criteriaId));
 
       await page.locator('button', {
           has: page.locator('span', { hasText: 'Search' })
         }).click();
-
 
 
       //ตรวจสอบ Result หลังจาก Search
@@ -618,7 +615,6 @@ test('@TC003 Verify database after created criteria', async () => {
 
   const criteriaId = loadCriteriaId();
   
-  
   //ตรวจสอบข้อมูลใน(criteriaId)TABLE: CriteriaMaster
   const exists1 = await existsCriteriaMaster(criteriaId);
   console.log(`DB check: CRITERIA_ID_in_CriteriaMaster = ${criteriaId} → exists = ${exists1}`);
@@ -636,13 +632,13 @@ test('@TC003 Verify database after created criteria', async () => {
 
 
   if( data.criteriaType.value === true) {
-  const exists3 = await existsDccCriteriaHistory(criteriaId);
+  exists3 = await existsDccCriteriaHistory(criteriaId);
   console.log(`DB check: CRITERIA_ID_DCC_CRITERIA_HISTORY = ${criteriaId} → exists = ${exists3}`);
   expect(exists3).toBe(true);
 
 
   //ตรวจสอบข้อมูลใน(criteriaId)TABLE: DccTempTransaction
-  const exists4 = await existsDccTempTransaction(criteriaId);
+  exists4 = await existsDccTempTransaction(criteriaId);
   console.log(`DB check: CRITERIA_dcc_temp_transaction = ${criteriaId} → exists = ${exists4}`);
   expect(exists4).toBe(true);
 
