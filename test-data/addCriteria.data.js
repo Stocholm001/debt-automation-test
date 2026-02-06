@@ -38,13 +38,13 @@ module.exports = {
     regionCodeField: {
         value:[
             //'Select All',
-            //'ALL',
-            'CB : กรุงเทพมหานครและปริมณฑล',
+            'ALL',
+            // 'CB : กรุงเทพมหานครและปริมณฑล',
             // 'CE : ภาคกลางแถบตะวันออก',
             // 'CN : ภาคกลางตอนบน',
-            'CW : ภาคกลางแถบตะวันตก',
+            // 'CW : ภาคกลางแถบตะวันตก',
             // 'NL : ภาคเหนือตอนล่าง',
-            'NU : ภาคเหนือตอนบน',
+            // 'NU : ภาคเหนือตอนบน',
             // 'SL : ภาคใต้ตอนล่าง',
             // 'SU : ภาคใต้ตอนบน',
             // 'XL : ภาคตะวันออกเฉียงเหนือตอนล่าง',
@@ -97,11 +97,11 @@ module.exports = {
     billCycleField: {
         value:[
             //'Select All',
-            //'ALL',
-             '11 : Cycle 4-3/11',
+            'ALL',
+            //  '11 : Cycle 4-3/11',
             // '12 : Cycle 8-7/12',
             // '13 : Cycle 12-11/13',
-             '14 : Cycle 16-15/14',
+            //  '14 : Cycle 16-15/14',
             // '17 : Cycle 28-27/17',
         ]
     },
@@ -133,13 +133,13 @@ module.exports = {
 
     CollectionSegmentOptions:{
         value:[
-            // 'ALL',
+            'ALL',
             // 'A45',
-            'A45-B',
-            'A60-AA',
-            'A60-D',
-            //'Corp-Ps',
-            'A60-SP',
+            // 'A45-B',
+            // 'A60-AA',
+            // 'A60-D',
+            // 'Corp-Ps',
+            // 'A60-SP',
             
         ]
     },
@@ -154,11 +154,11 @@ module.exports = {
 
     DebtAmount:{
         From:{
-            value: '1000'
+            value: '1'
         },
 
         To:{
-            value: '10000'
+            value: '999999'
         }
     },
 
@@ -168,7 +168,7 @@ module.exports = {
         },
 
         To:{
-            value: '10'
+            value: '9999'
         }
     },
 

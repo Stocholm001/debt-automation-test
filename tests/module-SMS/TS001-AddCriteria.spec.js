@@ -73,8 +73,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     await page.locator('#companyType').click();
     await clickPlusOf(page, data.companyTypemulltiSelect.ComCode, data.companyTypemulltiSelect.ComType); 
     // await checkAllSubsUnder(page, data.companyTypeAll.value);
-    
-    await page.pause();
+  
 
     
     // await page.getByRole('checkbox', {name: 'AWN'}).check();
@@ -409,7 +408,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
         await importFile(page, data.filePath.value);
       }
       
-      await page.pause();
+      
       //ScrollToBARegisterDate Field
       const ScrollToTop = page.getByText('Frequency');
       await ScrollToTop.scrollIntoViewIfNeeded();
@@ -458,7 +457,6 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 			}, { runStartDatTo });
 			
 			}
-
 
 
       //autoAssign
@@ -517,7 +515,6 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       
 
       await page.getByRole('button', {name: ' Save '}).click();
-      await page.pause();
 
 
       const popup = page.getByRole('dialog');
