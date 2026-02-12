@@ -17,14 +17,15 @@ const { captureSuccessDialog } = require('../../helpers/captureSuccess.helper');
 const { saveCriteriaResponseById } = require('../../helpers/getVariable/saveCriteriaResponse.helpers');
 const { expectCriteriaMatchesDb } = require('../../helpers/getVariable/expectCriteriaFields.helpers');
 const { loadCriteriaResponse } = require('../../helpers/getVariable/loadCriteriaResponse.helpers');
-const { existsCriteriaMaster, getCalendarTransactionByCriteria, existsCalendarTransaction, getById } = require('../../helpers/db/criteriaRepo');
+const { existsCriteriaMaster, getCalendarTransactionByCriteria, existsCalendarTransaction, getCalendarTransactionByCriteriaAndJobType, getCriteriaTypesByCriteriaId, getById } = require('../../helpers/db/criteriaRepo');
 const { importFile } = require('../../helpers/importFile.helpers')
 const { saveDbResultDB } = require('../../helpers/saveDbResultDB.helper')
 const { existsDccCriteriaHistory, existsDccTempTransaction } = require('../../helpers/db/loadtextRepo');
-const { buildDbResult } = require('../../helpers/db/dbResult');
+const { buildDbResult, DbResultInCalendarTransaction, DbResultCalendarTransactionByJobType } = require('../../helpers/db/dbResult');
 const { takeScreenshot } = require('../../helpers/takeScreenshot.helper')
-const { radioButtonSelectDevice, radioButtonNegoFlag } = require('../../helpers/radioButton.helper');
+const { radioButtonSelectDevice, radioButtonNegoFlag, radioButtonWocFlag, radioButtonExemptFlag } = require('../../helpers/radioButton.helper');
 const { time } = require('console');
+const { validateDccCalendarTransaction } = require('../../helpers/db/expectedResultDB');
 // const {loginWithOTP} = require('../utils/auth.login');
 
 
@@ -33,7 +34,7 @@ const { time } = require('console');
 test('@TC001 Add Criteria DMSTE004', async ({page}) => {
   test.setTimeout(0);
     await page.goto(process.env.APP_URL);
-
+  
     await expect(
     page.getByText('SMS/IVR')
     ).toBeVisible({ timeout: 90_000 });
@@ -238,28 +239,16 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     }
   
 
-    //Radio button in Nego(Y, N, A)
+    //Radio button in Nego(O, N, A)
     await radioButtonNegoFlag(page, data.NegoRadioButton.value);
 
 
     //Radio button in Woc(Y, N, A)
-    async function radioButtonWocFlag(page, value) {
-      await page
-        .locator('mat-radio-group[formcontrolname="wocFlag"]')
-        .locator(`input[type=radio][value=${value}]`)
-        .check();
-    }
-    await radioButtonWocFlag(page, 'A');
+    await radioButtonWocFlag(page, data.WocRadioButton.value);
 
 
     //Radio button in exemptFlag(Y, N, A)
-    async function radioButtonExemptFlag(page, value) {
-      await page
-        .locator('mat-radio-group[formcontrolname="exemptFlag"]')
-        .locator(`input[type=radio][value=${value}]`)
-        .check();
-    }
-    await radioButtonExemptFlag(page, 'N');
+    await radioButtonExemptFlag(page, data.ExemptRadioButton.value);
 
 
     //BA Status Field
@@ -404,11 +393,12 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       // await ScrollToBARegisterDate.scrollIntoViewIfNeeded();
 
       //import file
-      if(data.criteriaType.value) {
+      if(data.criteriaType.value === 'LOADTEXT') {
         await importFile(page, data.filePath.value);
       }
+      console.log('data.criteriaType.value =', data.criteriaType.value);
       
-      
+
       //ScrollToBARegisterDate Field
       const ScrollToTop = page.getByText('Frequency');
       await ScrollToTop.scrollIntoViewIfNeeded();
@@ -419,7 +409,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       await page.getByText('Frequency').click();
 
 
-      if (!data.criteriaType.value) {
+      if (data.criteriaType.value === 'CRITERIA') {
       //Run Time option
         await radioButtonrunTimeFlag(page, 'D');
 
@@ -439,7 +429,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 			const runStartDatFrom = data.runStartDat.From;
 			const runStartDatTo   = data.runStartDat.To;
 		
-			if (!data.criteriaType.value) {
+			if (data.criteriaType.value === 'CRITERIA') {
 			await page.evaluate(({ runStartDatFrom }) => {
 				const input = document.querySelector('#runStartDat');
 				input.value = runStartDatFrom;
@@ -465,7 +455,13 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       
       }
 
+
       //Verify error
+      if(data.criteriaType.value === 'CRITERIA'){
+        await page.getByLabel('One Time Only').check();
+      }
+      
+
 			await page.evaluate(() => {
 				const input = document.querySelector('#oneTimeOnlyDate');
 				input.value = '2024-01-01';
@@ -498,7 +494,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
       
       
-      if (!data.criteriaType.value) {
+      if (data.criteriaType.value === 'CRITERIA') {
         
         //Run Time option
         await radioButtonrunTimeFlag(page, 'D');
@@ -515,7 +511,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       
 
       await page.getByRole('button', {name: ' Save '}).click();
-
+      
 
       const popup = page.getByRole('dialog');
       await expect(popup.getByText('Do you want to save data?')).toBeVisible();
@@ -608,6 +604,7 @@ test('@TC002 Verify search functionality by Criteria ID', async ({page}) => {
 });
 
 
+
 test('@TC003 Verify database after created criteria', async () => {
 
   const criteriaId = loadCriteriaId();
@@ -628,7 +625,7 @@ test('@TC003 Verify database after created criteria', async () => {
   let exists4 = null;
 
 
-  if( data.criteriaType.value === true) {
+  if(data.criteriaType.value === 'LOADTEXT') {
   exists3 = await existsDccCriteriaHistory(criteriaId);
   console.log(`DB check: CRITERIA_ID_DCC_CRITERIA_HISTORY = ${criteriaId} → exists = ${exists3}`);
   expect(exists3).toBe(true);
@@ -759,3 +756,243 @@ test('@TC004 Verify field in database after created criteria', async () => {
 });
 
 
+
+
+test('@TC005 Select Mode ID + Criteria ID in table dcc_calendar_transaction', async () => {
+
+  const criteriaId = loadCriteriaId();
+  
+  //ตรวจสอบข้อมูลใน(criteriaId)TABLE: CalendarTransaction เจอข้อมูล
+  const exists2 = await existsCalendarTransaction(criteriaId);
+  console.log(`DB check: CRITERIA_ID_in_CalendarTransaction = ${criteriaId} → exists = ${exists2}`);
+  expect(exists2).toBe(true);
+
+   //ตรวจสอบข้อมูลใน(jobTypes)TABLE: CalendarTransaction
+  const rows = await getCalendarTransactionByCriteria(criteriaId);
+
+  const jobTypes = rows
+    .map(r => r.JOB_TYPE)
+    .filter(type => type !== 'GENERATE')
+    .sort();
+
+  const ModId = [...new Set(
+    rows
+      .map(r => r.MODE_ID)
+      .filter(Boolean)
+    )].sort();
+
+  
+  if (data.autoAssign.value === true) {
+    expect(jobTypes).toEqual(['ASSIGN', 'QUERY']);
+  } else {
+    expect(jobTypes).toEqual(['QUERY']);
+  }
+
+
+
+  const dbResult = DbResultInCalendarTransaction({
+    criteriaId,
+    jobTypes,
+    ModId,
+    exists2,
+  });
+
+  saveDbResultDB(
+    'TC005-Verify-database-after-created-criteria-valid',
+    dbResult
+  );
+
+
+
+
+});
+
+
+
+test('@TC006 Select Mode ID + Criteria ID in table dcc_calendar_transaction Not fount', async () => {
+
+  const criteriaId = '99999';
+  
+  //ตรวจสอบข้อมูลใน(criteriaId)TABLE: CalendarTransaction เจอข้อมูล
+  const exists2 = await existsCalendarTransaction(criteriaId);
+  console.log(`DB check: CRITERIA_ID_in_CalendarTransaction = ${criteriaId} → exists = ${exists2}`);
+  expect(exists2).toBe(false);
+
+   //ตรวจสอบข้อมูลใน(jobTypes)TABLE: CalendarTransaction
+  const rows = await getCalendarTransactionByCriteria(criteriaId);
+
+  const jobTypes = rows
+    .map(r => r.JOB_TYPE)
+    .filter(type => type !== 'GENERATE')
+    .sort();
+
+
+  const dbResult = DbResultInCalendarTransaction({
+    criteriaId,
+    exists2,
+
+  });
+
+  saveDbResultDB(
+    'TC005-Verify-database-after-created-criteria-valid',
+    dbResult
+  );
+
+
+
+
+});
+
+
+
+
+test('@TC007 Verify data case Criteria_type = CRITERIA', async () => {
+
+  const criteriaId = loadCriteriaId();
+
+  const assignRows =
+    await getCalendarTransactionByCriteriaAndJobType(
+      criteriaId,
+      'TS',
+      'ASSIGN'
+    );
+
+  const queryRows =
+    await getCalendarTransactionByCriteriaAndJobType(
+      criteriaId,
+      'TS',
+      'QUERY'
+    );
+
+    const expectedCriteriaType = data.criteriaType.value;
+    const criteriaTypes =
+    await getCriteriaTypesByCriteriaId(
+      criteriaId,
+      expectedCriteriaType
+      );
+
+    const validationResult = validateDccCalendarTransaction({
+      criteriaType: expectedCriteriaType,
+      assignRows,
+      queryRows
+    });
+    console.log('DB Validation Result:', validationResult);
+
+    
+    const dbResult =
+    DbResultCalendarTransactionByJobType({
+      criteriaId,
+      criteriaTypes,
+      assignRows,
+      queryRows,
+      exists2: true, 
+    });
+
+    if (data.criteriaType.value === 'CRITERIA') {
+
+      dbResult.expectedResult = {
+        criteriaType: expectedCriteriaType,
+        expectedCondition: {
+          QUERY: {
+            RUN_RESULT_FLAG: 'N',
+            RUN_RESULT_DESC: 'NOTHING',
+            PREJOB_ID: null,
+            JOB_ID: null,
+            EXECUTE_DTM: null
+          },
+          ASSIGN: {
+            RUN_RESULT_FLAG: 'N',
+            RUN_RESULT_DESC: 'NOTHING',
+            PREJOB_ID: null,
+            JOB_ID: null,
+            EXECUTE_DTM: null
+          }
+        },
+        validationResult
+      };
+    
+    } else if (data.criteriaType.value === 'LOADTEXT') {
+    
+      dbResult.expectedResult = {
+        criteriaType: expectedCriteriaType,
+        expectedCondition: {
+          QUERY: {
+            RUN_RESULT_FLAG: 'S',
+            RUN_RESULT_DESC: 'SUCCESS',
+            PREJOB_ID: null,
+            JOB_ID: null,
+            EXECUTE_DTM: 'NOT_NULL'
+          },
+          ASSIGN: {
+            RUN_RESULT_FLAG: 'N',
+            RUN_RESULT_DESC: 'NOTHING',
+            PREJOB_ID: null,
+            JOB_ID: null,
+            EXECUTE_DTM: null
+          }
+        },
+        validationResult
+      };
+    
+    }
+    
+
+
+
+    saveDbResultDB(
+      'TC007-Verify-database-DccCalendarTransaction',
+      dbResult
+    );
+    expect(validationResult).toBe(true);
+
+});
+
+
+
+test('@TC008 Verify data case Criteria_type = LOADTEXT', async () => {
+
+  const criteriaId = loadCriteriaId();
+
+  const assignRows =
+    await getCalendarTransactionByCriteriaAndJobType(
+      criteriaId,
+      'TS',
+      'ASSIGN'
+    );
+
+  const queryRows =
+    await getCalendarTransactionByCriteriaAndJobType(
+      criteriaId,
+      'TS',
+      'QUERY'     
+    );
+
+
+    const expectedCriteriaType = data.criteriaType.value;
+    const criteriaTypes =
+    await getCriteriaTypesByCriteriaId(
+      criteriaId,
+      expectedCriteriaType
+      );
+    
+    console.log('data.criteriaType.value =', data.criteriaType.value);
+
+    const dbResult =
+    DbResultCalendarTransactionByJobType({
+      criteriaId,
+      criteriaTypes,
+      assignRows,
+      queryRows,
+      exists2: true, 
+    });
+
+
+    saveDbResultDB(
+      'TC008-Verify-database-LOADTEXT',
+      dbResult
+    );
+    
+
+
+
+});

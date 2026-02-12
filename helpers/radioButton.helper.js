@@ -38,19 +38,4 @@ async function radioButtonWocFlag(page, value) {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-module.exports = { radioButtonSelectDevice, radioButtonNegoFlag };
+module.exports = { radioButtonSelectDevice, radioButtonNegoFlag, radioButtonWocFlag, radioButtonExemptFlag };

@@ -1,9 +1,13 @@
 
+// const CRITERIA_TYPE = {
+//     LOADTEXT: true,
+//     CRITERIA: false,
+//   };
+//test-data\variableCriteria.js
 const CRITERIA_TYPE = {
-    LOADTEXT: true,
-    CRITERIA: false,
-  };
-
+  LOADTEXT: 'LOADTEXT',
+  CRITERIA: 'CRITERIA'
+};
 
 
   function todayPlusDaysLocalYYYYMMDD(days) {

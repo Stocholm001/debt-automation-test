@@ -1,5 +1,5 @@
-const { expect } = require('@playwright/test');
-const { CRITERIA_TYPE, 
+const { 
+        CRITERIA_TYPE,
         DEVICE_OPTIONS, 
         NEGO_OPTIONS,
         WOC_OPTIONS,
@@ -10,11 +10,16 @@ const { CRITERIA_TYPE,
 
 
 module.exports = {
-    criteriaType: {
-        value: CRITERIA_TYPE.LOADTEXT
-        //value: CRITERIA_TYPE.CRITERIA
+    // criteriaType: {
+    // //value: CRITERIA_TYPE.LOADTEXT
+    // value: CRITERIA_TYPE.CRITERIA
 
-    },
+    // },
+    criteriaType: {
+       value: CRITERIA_TYPE.LOADTEXT
+       //value: CRITERIA_TYPE.CRITERIA
+    
+        },
 
     autoAssign: {
         //value: true
@@ -24,7 +29,7 @@ module.exports = {
 
     ModeField: {
         value:
-            // 'TSC',
+            //'TSC',
             'TS'
         
     },
@@ -207,16 +212,16 @@ module.exports = {
     NegoRadioButton:{
         value:
             //NEGO_OPTIONS.Nego,
-            NEGO_OPTIONS.NotNego,
-            // NEGO_OPTIONS.ALL,
+            //NEGO_OPTIONS.NotNego,
+            NEGO_OPTIONS.ALL,
 
     },
 
     WocRadioButton:{
         value:
             //WOC_OPTIONS.Woc,
-            WOC_OPTIONS.NotWoc,
-            // WOC_OPTIONS.ALL,
+            //WOC_OPTIONS.NotWoc,
+            WOC_OPTIONS.ALL,
 
     },
 
