@@ -1,6 +1,4 @@
-const { expect } = require('@playwright/test');
-
-//db\expectedResultDB.js
+// //db\expectedResultDB.js
 
 // function validateDccCalendarTransaction({
 //     criteriaType,
@@ -8,65 +6,156 @@ const { expect } = require('@playwright/test');
 //     queryRows
 //   }) {
   
-//     if (criteriaType === 'CRITERIA') {
+//     const errors = [];
   
-//       const validateRows = (rows) => {
-//         if (!rows || rows.length === 0) return false;
+//     const checkField = (jobType, field, actual, expected) => {
+//       if (expected === 'NOT_NULL') {
+//         if (actual == null || actual === '') {
+//           errors.push(
+//             `[${jobType}] ${field} expected NOT_NULL but got ${actual}`
+//           );
+//         }
+//         return;
+//       }
   
-//         return rows.every(row =>
-//           row.RUN_RESULT_FLAG === 'N' &&
-//           row.RUN_RESULT_DESC === 'NOTHING' &&
-//           row.PREJOB_ID == null &&
-//           row.JOB_ID == null &&
-//           row.EXECUTE_DTM == null
+//       if (actual !== expected) {
+//         errors.push(
+//           `[${jobType}] ${field} expected ${expected} but got ${actual}`
 //         );
-//       };
+//       }
+//     };
   
-//       return validateRows(queryRows) && validateRows(assignRows);
+//     const validateRows = (rows, jobType, mode) => {
+//       if (!rows || rows.length === 0) {
+//         errors.push(`[${jobType}] No rows found`);
+//         return;
+//       }
+  
+//       rows.forEach(row => {
+//         if (mode === 'SUCCESS') {
+//           checkField(jobType, 'RUN_RESULT_FLAG', row.RUN_RESULT_FLAG, 'S');
+//           checkField(jobType, 'RUN_RESULT_DESC', row.RUN_RESULT_DESC, 'SUCCESS');
+//           checkField(jobType, 'PREJOB_ID', row.PREJOB_ID, 'NOT_NULL');
+//           checkField(jobType, 'JOB_ID', row.JOB_ID, null);
+//           checkField(jobType, 'EXECUTE_DTM', row.EXECUTE_DTM, 'NOT_NULL');
+//         }
+  
+//         if (mode === 'NOTHING') {
+//           checkField(jobType, 'RUN_RESULT_FLAG', row.RUN_RESULT_FLAG, 'N');
+//           checkField(jobType, 'RUN_RESULT_DESC', row.RUN_RESULT_DESC, 'NOTHING');
+//           checkField(jobType, 'JOB_ID', row.JOB_ID, null);
+//           checkField(jobType, 'EXECUTE_DTM', row.EXECUTE_DTM, null);
+//         }
+//       });
+//     };
+
+    
+  
+//     if (criteriaType === 'CRITERIA') {
+//       validateRows(queryRows, 'QUERY', 'NOTHING');
+//       validateRows(assignRows, 'ASSIGN', 'NOTHING');
 //     }
   
-//     return false;
+//     if (criteriaType === 'LOADTEXT') {
+//       validateRows(queryRows, 'QUERY', 'SUCCESS');
+//       validateRows(assignRows, 'ASSIGN', 'NOTHING');
+//     }
+  
+//     return {
+//       isValid: errors.length === 0,
+//       errors
+//     };
 //   }
+  
+  
+
+  
+  
+
+  
+//   module.exports = { validateDccCalendarTransaction };
+  
+// db\expectedResultDB.js
 
 function validateDccCalendarTransaction({
     criteriaType,
     assignRows,
-    queryRows
+    queryRows,
+    preassignIds   //พิ่มตรงนี้
   }) {
   
-    const validateRows = (rows, expectNotNull = false) => {
-      if (!rows || rows.length === 0) return false;
+    const errors = [];
   
-      return rows.every(row =>
-        row.RUN_RESULT_FLAG === (expectNotNull ? 'S' : 'N') &&
-        row.RUN_RESULT_DESC === (expectNotNull ? 'SUCCESS' : 'NOTHING') &&
-        row.PREJOB_ID != null &&
-        row.JOB_ID == null &&
-        (
-          expectNotNull
-            ? row.EXECUTE_DTM != null && row.EXECUTE_DTM !== ''
-            : row.EXECUTE_DTM == null
-        )
-      );
+    const checkField = (jobType, field, actual, expected) => {
+      if (expected === 'NOT_NULL') {
+        if (actual == null || actual === '') {
+          errors.push(
+            `[${jobType}] ${field} expected NOT_NULL but got ${actual}`
+          );
+        }
+        return;
+      }
+  
+      if (actual !== expected) {
+        errors.push(
+          `[${jobType}] ${field} expected ${expected} but got ${actual}`
+        );
+      }
+    };
+  
+    const validateRows = (rows, jobType, mode) => {
+      if (!rows || rows.length === 0) {
+        errors.push(`[${jobType}] No rows found`);
+        return;
+      }
+  
+      rows.forEach(row => {
+  
+        if (mode === 'SUCCESS') {
+          checkField(jobType, 'RUN_RESULT_FLAG', row.RUN_RESULT_FLAG, 'S');
+          checkField(jobType, 'RUN_RESULT_DESC', row.RUN_RESULT_DESC, 'SUCCESS');
+          checkField(jobType, 'PREJOB_ID', row.PREJOB_ID, 'NOT_NULL');
+          checkField(jobType, 'JOB_ID', row.JOB_ID, null);
+          checkField(jobType, 'EXECUTE_DTM', row.EXECUTE_DTM, 'NOT_NULL');
+        }
+  
+        if (mode === 'NOTHING') {
+          checkField(jobType, 'RUN_RESULT_FLAG', row.RUN_RESULT_FLAG, 'N');
+          checkField(jobType, 'RUN_RESULT_DESC', row.RUN_RESULT_DESC, 'NOTHING');
+          checkField(jobType, 'JOB_ID', row.JOB_ID, null);
+          checkField(jobType, 'EXECUTE_DTM', row.EXECUTE_DTM, null);
+  
+          // 🔥 เช็ค PREJOB_ID เฉพาะ LOADTEXT + ASSIGN เท่านั้น
+          if (
+            criteriaType === 'LOADTEXT' &&
+            jobType === 'ASSIGN' &&
+            preassignIds &&
+            !preassignIds.includes(row.PREJOB_ID)
+          ) {
+            errors.push(
+              `[${jobType}] PREJOB_ID expected in ${JSON.stringify(preassignIds)} but got ${row.PREJOB_ID}`
+            );
+          }
+        }
+  
+      });
     };
   
     if (criteriaType === 'CRITERIA') {
-      return validateRows(queryRows, false) &&
-             validateRows(assignRows, false);
+      validateRows(queryRows, 'QUERY', 'NOTHING');
+      validateRows(assignRows, 'ASSIGN', 'NOTHING');
     }
   
     if (criteriaType === 'LOADTEXT') {
-      return validateRows(queryRows, true) &&
-             validateRows(assignRows, true);
+      validateRows(queryRows, 'QUERY', 'SUCCESS');
+      validateRows(assignRows, 'ASSIGN', 'NOTHING');
     }
   
-    return false;
+    return {
+      isValid: errors.length === 0,
+      errors
+    };
   }
-  
-
-  
-  
-
   
   module.exports = { validateDccCalendarTransaction };
   

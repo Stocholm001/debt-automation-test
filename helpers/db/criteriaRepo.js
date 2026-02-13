@@ -103,14 +103,32 @@ async function getCalendarTransactionByCriteria(criteriaId) {
 
 async function getCalendarTransactionByCriteriaAndJobType(
   criteriaId,
-  modeId,
+  modeIds,
   jobType
 ) {
+
+  // ถ้าเป็น string ให้แปลงเป็น array
+  if (!Array.isArray(modeIds)) {
+    modeIds = [modeIds];
+  }
+
+  const binds = {
+    criteriaId,
+    jobType
+  };
+
+  const modePlaceholders = modeIds
+    .map((mode, index) => {
+      const key = `mode${index}`;
+      binds[key] = mode;
+      return `:${key}`;
+    })
+    .join(', ');
+
   const sql = `
     SELECT
       c.MODE_ID,
-      c.CRITERIA_ID,
-      c.JOB_TYPE,
+      
       c.PREJOB_ID,
       c.JOB_ID,
       c.EXECUTE_DTM,
@@ -119,14 +137,32 @@ async function getCalendarTransactionByCriteriaAndJobType(
       c.ROWID
     FROM dcc_calendar_transaction c
     WHERE c.CRITERIA_ID = :criteriaId
-      AND c.MODE_ID = :modeId
+      AND c.MODE_ID IN (${modePlaceholders})
       AND c.JOB_TYPE = :jobType
   `;
 
+  return db.query(sql, binds);
+}
+
+
+async function getTempTransactionByCriteriaAndMode(
+  criteriaId,
+  modeId
+) {
+  const sql = `
+    SELECT
+      d.MODE_ID,
+      d.CRITERIA_ID,
+      d.BILLING_ACC_NUM,
+      d.PREASSIGN_ID
+    FROM dcc_temp_transaction d
+    WHERE d.CRITERIA_ID = :criteriaId
+      AND d.MODE_ID = :modeId
+  `;
+
   return db.query(sql, {
-    criteriaId: Number(criteriaId),
-    modeId,
-    jobType,
+    criteriaId,
+    modeId
   });
 }
 
@@ -161,4 +197,5 @@ module.exports = { existsCriteriaMaster,
   getCalendarTransactionByCriteriaAndJobType, 
   getCriteriaTypesByCriteriaId,
   getById,
+  getTempTransactionByCriteriaAndMode,
 };

@@ -17,15 +17,16 @@ const { captureSuccessDialog } = require('../../helpers/captureSuccess.helper');
 const { saveCriteriaResponseById } = require('../../helpers/getVariable/saveCriteriaResponse.helpers');
 const { expectCriteriaMatchesDb } = require('../../helpers/getVariable/expectCriteriaFields.helpers');
 const { loadCriteriaResponse } = require('../../helpers/getVariable/loadCriteriaResponse.helpers');
-const { existsCriteriaMaster, getCalendarTransactionByCriteria, existsCalendarTransaction, getCalendarTransactionByCriteriaAndJobType, getCriteriaTypesByCriteriaId, getById } = require('../../helpers/db/criteriaRepo');
+const { existsCriteriaMaster, getCalendarTransactionByCriteria, existsCalendarTransaction, getCalendarTransactionByCriteriaAndJobType, getCriteriaTypesByCriteriaId, getTempTransactionByCriteriaAndMode, getById } = require('../../helpers/db/criteriaRepo');
 const { importFile } = require('../../helpers/importFile.helpers')
 const { saveDbResultDB } = require('../../helpers/saveDbResultDB.helper')
 const { existsDccCriteriaHistory, existsDccTempTransaction } = require('../../helpers/db/loadtextRepo');
-const { buildDbResult, DbResultInCalendarTransaction, DbResultCalendarTransactionByJobType } = require('../../helpers/db/dbResult');
+const { buildDbResult, DbResultInCalendarTransaction, DbResultCalendarTransactionByJobType, buildTempTransactionResult } = require('../../helpers/db/dbResult');
 const { takeScreenshot } = require('../../helpers/takeScreenshot.helper')
 const { radioButtonSelectDevice, radioButtonNegoFlag, radioButtonWocFlag, radioButtonExemptFlag } = require('../../helpers/radioButton.helper');
 const { time } = require('console');
 const { validateDccCalendarTransaction } = require('../../helpers/db/expectedResultDB');
+const { readBAFromFile } = require('../../helpers/readBAFromFile.helper');
 // const {loginWithOTP} = require('../utils/auth.login');
 
 
@@ -756,8 +757,6 @@ test('@TC004 Verify field in database after created criteria', async () => {
 });
 
 
-
-
 test('@TC005 Select Mode ID + Criteria ID in table dcc_calendar_transaction', async () => {
 
   const criteriaId = loadCriteriaId();
@@ -846,21 +845,21 @@ test('@TC006 Select Mode ID + Criteria ID in table dcc_calendar_transaction Not 
 
 
 
-test('@TC007 Verify data case Criteria_type = CRITERIA', async () => {
+test('@TC007 Verify data case Criteria_type = CRITERIA and LOADTEXT', async () => {
 
   const criteriaId = loadCriteriaId();
 
   const assignRows =
     await getCalendarTransactionByCriteriaAndJobType(
       criteriaId,
-      'TS',
+      data.ModeField.value,
       'ASSIGN'
     );
 
   const queryRows =
     await getCalendarTransactionByCriteriaAndJobType(
       criteriaId,
-      'TS',
+      data.ModeField.value,
       'QUERY'
     );
 
@@ -919,14 +918,14 @@ test('@TC007 Verify data case Criteria_type = CRITERIA', async () => {
           QUERY: {
             RUN_RESULT_FLAG: 'S',
             RUN_RESULT_DESC: 'SUCCESS',
-            PREJOB_ID: null,
+            PREJOB_ID: 'NOT_NULL',
             JOB_ID: null,
             EXECUTE_DTM: 'NOT_NULL'
           },
           ASSIGN: {
             RUN_RESULT_FLAG: 'N',
             RUN_RESULT_DESC: 'NOTHING',
-            PREJOB_ID: null,
+            PREJOB_ID: 'NOT_NULL',
             JOB_ID: null,
             EXECUTE_DTM: null
           }
@@ -935,64 +934,209 @@ test('@TC007 Verify data case Criteria_type = CRITERIA', async () => {
       };
     
     }
+
     
-
-
-
     saveDbResultDB(
       'TC007-Verify-database-DccCalendarTransaction',
       dbResult
     );
-    expect(validationResult).toBe(true);
+
+
+    expect(validationResult.isValid).toBe(true);
+
 
 });
 
 
 
-test('@TC008 Verify data case Criteria_type = LOADTEXT', async () => {
+test('@TC008 Verify data in table dcc_temp_transaction(Total:BA)', async () => {
 
   const criteriaId = loadCriteriaId();
 
-  const assignRows =
-    await getCalendarTransactionByCriteriaAndJobType(
+  const tempRows = await getTempTransactionByCriteriaAndMode(
+    criteriaId,
+    data.ModeField.value
+  );
+
+  const rows = await getTempTransactionByCriteriaAndMode(
+    criteriaId,
+    data.ModeField.value
+  );
+
+  console.log('tempRows =', tempRows);
+
+  //  ACTUAL (จาก DB)
+  const actualDbBA = tempRows.map(r => r.BILLING_ACC_NUM);
+  const preassignIds = [
+    ...new Set(rows.map(r => r.PREASSIGN_ID))
+  ];
+
+  // EXPECTED (จากไฟล์)
+  const filePath = data.filePath.value;
+  const expectedBA = readBAFromFile(filePath);
+
+  // SORT เพื่อกันลำดับสลับ 
+  actualDbBA.sort();
+  expectedBA.sort();
+
+  // หา diff 
+  const missingBA = expectedBA.filter(
+    ba => !actualDbBA.includes(ba)
+  );
+
+  const extraBA = actualDbBA.filter(
+    ba => !expectedBA.includes(ba)
+  );
+
+  const isTotalMatch = actualDbBA.length === expectedBA.length;
+  const isDataMatch = missingBA.length === 0 && extraBA.length === 0;
+
+  // SAVE RESULT 
+  const dbResult = {
+    DccTempTransaction: {
+      table: 'DccTempTransaction',
       criteriaId,
-      'TS',
-      'ASSIGN'
-    );
+      preassignIds: preassignIds,
+      modeId: data.ModeField.value,
 
-  const queryRows =
-    await getCalendarTransactionByCriteriaAndJobType(
-      criteriaId,
-      'TS',
-      'QUERY'     
-    );
+      actual: {
+        totalBA: actualDbBA.length,
+        billingAccounts: actualDbBA,
 
+      },
 
-    const expectedCriteriaType = data.criteriaType.value;
-    const criteriaTypes =
-    await getCriteriaTypesByCriteriaId(
-      criteriaId,
-      expectedCriteriaType
-      );
-    
-    console.log('data.criteriaType.value =', data.criteriaType.value);
+      expected: {
+        totalBA: expectedBA.length,
+        billingAccounts: expectedBA
+      },
 
-    const dbResult =
-    DbResultCalendarTransactionByJobType({
-      criteriaId,
-      criteriaTypes,
-      assignRows,
-      queryRows,
-      exists2: true, 
-    });
+      comparison: {
+        totalMatch: isTotalMatch,
+        dataMatch: isDataMatch,
+        missingBA,
+        extraBA
+      }
+    }
+  };
 
+  saveDbResultDB(
+    'TC008-Verify data in table dcc_temp_transaction',
+    dbResult
+  );
 
-    saveDbResultDB(
-      'TC008-Verify-database-LOADTEXT',
-      dbResult
-    );
-    
+  // ASSERT 
+  expect(isTotalMatch, 
+    `Total mismatch: expected ${expectedBA.length} but got ${actualDbBA.length}`
+  ).toBeTruthy();
 
-
+  expect(isDataMatch, 
+    `Missing BA: ${missingBA.join(', ')} | Extra BA: ${extraBA.join(', ')}`
+  ).toBeTruthy();
 
 });
+
+
+
+test('@TC009 Verify data intable dcc_calendar_transaction(PREJOB_ID = Preassign_id)', async () => {
+
+  const criteriaId = loadCriteriaId();
+
+  const tempRows = await getTempTransactionByCriteriaAndMode(
+    criteriaId,
+    data.ModeField.value
+  );
+  console.log('tempRows =', tempRows);
+
+
+  const assignRows =
+  await getCalendarTransactionByCriteriaAndJobType(
+    criteriaId,
+    data.ModeField.value,
+    'ASSIGN'
+  );
+
+const queryRows =
+  await getCalendarTransactionByCriteriaAndJobType(
+    criteriaId,
+    data.ModeField.value,
+    'QUERY'
+  );
+
+  const expectedCriteriaType = data.criteriaType.value;
+  const criteriaTypes =
+  await getCriteriaTypesByCriteriaId(
+    criteriaId,
+    expectedCriteriaType
+    );
+
+
+    
+    const rows = await getTempTransactionByCriteriaAndMode(
+      criteriaId,
+      data.ModeField.value
+    );
+
+    //  ACTUAL (จาก DB)
+    const preassignIds = [
+      ...new Set(rows.map(r => r.PREASSIGN_ID))
+    ];
+
+  const validationResult = validateDccCalendarTransaction({
+    criteriaType: expectedCriteriaType,
+    assignRows,
+    queryRows,
+    preassignIds 
+  });
+  console.log('DB Validation Result:', validationResult);
+
+
+
+  const dbResult =
+  DbResultCalendarTransactionByJobType({
+    criteriaId,
+    criteriaTypes,
+    assignRows,
+    queryRows,
+    exists2: true, 
+  });
+
+
+  if (data.criteriaType.value === 'LOADTEXT') {
+      
+        dbResult.expectedResult = {
+          criteriaType: expectedCriteriaType,
+          expectedCondition: {
+            QUERY: {
+              RUN_RESULT_FLAG: 'S',
+              RUN_RESULT_DESC: 'SUCCESS',
+              PREJOB_ID: 'NOT_NULL',
+              JOB_ID: null,
+              EXECUTE_DTM: 'NOT_NULL'
+            },
+            ASSIGN: {
+              RUN_RESULT_FLAG: 'N',
+              RUN_RESULT_DESC: 'NOTHING',
+              PREJOB_ID: preassignIds,
+              JOB_ID: null,
+              EXECUTE_DTM: null
+            }
+          },
+          validationResult
+        };
+      
+      }
+
+  saveDbResultDB(
+    'TC009-Verify data in table CarlendarTransaction(PREJOB_ID = Preassign_id)',
+    dbResult
+  );
+
+});
+
+
+
+  
+
+
+ 
+    
