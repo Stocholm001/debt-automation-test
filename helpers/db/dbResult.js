@@ -6,14 +6,12 @@ const { expect } = require('@playwright/test');
 function DbResultInCalendarTransaction({
     criteriaId,
     jobTypes,
-    criteriaTypes = [],
     ModId,
     exists2,
 
   }) {
     return {
-      CriteriaMaster: {
-        table: 'CalendarTransaction',
+      CalendarTransaction: {
         criteriaId,
         jobTypes,
         ModId,

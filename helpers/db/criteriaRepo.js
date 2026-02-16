@@ -128,7 +128,7 @@ async function getCalendarTransactionByCriteriaAndJobType(
   const sql = `
     SELECT
       c.MODE_ID,
-      
+      c.JOB_TYPE,
       c.PREJOB_ID,
       c.JOB_ID,
       c.EXECUTE_DTM,
