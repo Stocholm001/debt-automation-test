@@ -166,7 +166,42 @@ async function getTempTransactionByCriteriaAndMode(
   });
 }
 
+async function getDccCriteriaHistory(
+  criteriaId,
+  modeIds,
+  
+) {
 
+  if (!Array.isArray(modeIds)) {
+    modeIds = [modeIds];
+  }
+
+  const binds = {
+    criteriaId,
+    
+  };
+
+  const modePlaceholders = modeIds
+    .map((mode, index) => {
+      const key = `mode${index}`;
+      binds[key] = mode;
+      return `:${key}`;
+    })
+    .join(', ');
+
+  const sql = `
+    SELECT
+      c.CRITERIA_ID,
+      c.MODE_ID,
+      c.PREASSIGN_ID
+
+    FROM DCC_CRITERIA_HISTORY c
+    WHERE c.CRITERIA_ID = :criteriaId
+      AND c.MODE_ID IN (${modePlaceholders})
+  `;
+
+  return db.query(sql, binds);
+}
 
 
 async function getById(criteriaId, lastUpdateBy) {
@@ -198,4 +233,5 @@ module.exports = { existsCriteriaMaster,
   getCriteriaTypesByCriteriaId,
   getById,
   getTempTransactionByCriteriaAndMode,
+  getDccCriteriaHistory
 };

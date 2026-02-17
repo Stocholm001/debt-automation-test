@@ -379,8 +379,112 @@ function isTodayLocal(dateValue) {
       errors
     };
   }
+
+
+  function validateDccCriteriaHistory({
+    actualRows,
+    criteriaId,
+    modeId,
+    preassignId   //เปลี่ยนเป็น single value
+  }) {
   
-  module.exports = { validateDccCalendarTransaction };
+    const errors = [];
+  
+    if (!actualRows || actualRows.length === 0) {
+      return { isValid: false, errors: ['No rows returned'] };
+    }
+  
+    const row = actualRows[0]; // ใช้แค่ row เดียว
+  
+    if (row.CRITERIA_ID !== criteriaId) {
+      errors.push(
+        `CRITERIA_ID expected ${criteriaId} but got ${row.CRITERIA_ID}`
+      );
+    }
+  
+    if (row.MODE_ID !== modeId) {
+      errors.push(
+        `MODE_ID expected ${modeId} but got ${row.MODE_ID}`
+      );
+    }
+  
+    if (row.PREASSIGN_ID !== preassignId) {
+      errors.push(
+        `PREASSIGN_ID expected ${preassignId} but got ${row.PREASSIGN_ID}`
+      );
+    }
+  
+    return {
+      isValid: errors.length === 0,
+      errors
+    };
+  }
+  
+
+
+  function validateCalendarTransactionModeAndJobType({
+    actualRows,
+    criteriaId,
+    expectedModeId,
+    expectedJobTypes
+  }) {
+  
+    const errors = [];
+  
+    let modeIds = [];
+    let jobTypes = [];
+  
+    if (!actualRows || actualRows.length === 0) {
+      errors.push(
+        `criteriaId ${criteriaId} not found in dcc_calendar_transaction`
+      );
+    } else {
+  
+      jobTypes = [...new Set(
+        actualRows
+          .map(r =>
+            r.JOB_TYPE ||
+            r.job_type ||
+            r.JOBTYPE ||
+            r.jobType
+          )
+          .filter(t => t && t !== 'GENERATE')
+      )].sort();
+  
+      modeIds = [...new Set(
+        actualRows
+          .map(r =>
+            r.MODE_ID ||
+            r.mode_id ||
+            r.MODEID ||
+            r.modeId
+          )
+          .filter(Boolean)
+      )];
+  
+      if (!modeIds.includes(expectedModeId)) {
+        errors.push(
+          `expected ModeId ${expectedModeId} but got ${modeIds.join(',')}`
+        );
+      }
+  
+      if (jobTypes.join(',') !== expectedJobTypes.sort().join(',')) {
+        errors.push(
+          `expected ${expectedJobTypes.join(',')} but got ${jobTypes.join(',')}`
+        );
+      }
+    }
+  
+    return {
+      isValid: errors.length === 0,
+      errors,
+      actual: { modeIds, jobTypes }
+    };
+  }
+  
+  
+  
+  module.exports = { validateDccCalendarTransaction, validateDccCriteriaHistory, validateCalendarTransactionModeAndJobType };
   
   
   

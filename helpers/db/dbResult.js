@@ -116,6 +116,22 @@ function buildDbResult({
     };
   }
   
+  function SaveDccCriteriaHistoryResult({
+    criteriaId,
+    modeId,
+    exists
+  }) {
+  
+  
+    return {
+      DccTempTransaction: {
+        table: 'DccCriteriaHistory',
+        modeId,
+        criteriaId,
+        exists,
+      }
+    };
+  }
   
 
 

@@ -10,14 +10,15 @@ const {
 
 
 module.exports = {
-    // criteriaType: {
-    // //value: CRITERIA_TYPE.LOADTEXT
-    // value: CRITERIA_TYPE.CRITERIA
+    UserID: {
+        value: 'ALOAB571'
+        //*ต้องเปลี่ยนตาม Username และ Password ที่ใช้ Login */
+     
+         },
 
-    // },
     criteriaType: {
-       //value: CRITERIA_TYPE.LOADTEXT
-       value: CRITERIA_TYPE.CRITERIA
+       value: CRITERIA_TYPE.LOADTEXT
+       //value: CRITERIA_TYPE.CRITERIA
     
         },
 

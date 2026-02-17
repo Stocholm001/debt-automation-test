@@ -15,7 +15,7 @@
 
 // module.exports = { saveDbResultDB };
 const fs = require('fs');
-const path = require('path');   // ✅ ต้องมีบรรทัดนี้
+const path = require('path');   // ต้องมีบรรทัดนี้
 
 function saveDbResultDB(testName, ...data) {
   const dir = path.join(process.cwd(), 'test-results', testName);

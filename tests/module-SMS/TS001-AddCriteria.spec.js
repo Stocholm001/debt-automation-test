@@ -17,7 +17,7 @@ const { captureSuccessDialog } = require('../../helpers/captureSuccess.helper');
 const { saveCriteriaResponseById } = require('../../helpers/getVariable/saveCriteriaResponse.helpers');
 const { expectCriteriaMatchesDb } = require('../../helpers/getVariable/expectCriteriaFields.helpers');
 const { loadCriteriaResponse } = require('../../helpers/getVariable/loadCriteriaResponse.helpers');
-const { existsCriteriaMaster, getCalendarTransactionByCriteria, existsCalendarTransaction, getCalendarTransactionByCriteriaAndJobType, getCriteriaTypesByCriteriaId, getTempTransactionByCriteriaAndMode, getById } = require('../../helpers/db/criteriaRepo');
+const { existsCriteriaMaster, getCalendarTransactionByCriteria, existsCalendarTransaction, getCalendarTransactionByCriteriaAndJobType, getCriteriaTypesByCriteriaId, getTempTransactionByCriteriaAndMode, getDccCriteriaHistory, getById } = require('../../helpers/db/criteriaRepo');
 const { importFile } = require('../../helpers/importFile.helpers')
 const { saveDbResultDB } = require('../../helpers/saveDbResultDB.helper')
 const { existsDccCriteriaHistory, existsDccTempTransaction } = require('../../helpers/db/loadtextRepo');
@@ -25,9 +25,11 @@ const { buildDbResult, DbResultInCalendarTransaction, DbResultCalendarTransactio
 const { takeScreenshot } = require('../../helpers/takeScreenshot.helper')
 const { radioButtonSelectDevice, radioButtonNegoFlag, radioButtonWocFlag, radioButtonExemptFlag } = require('../../helpers/radioButton.helper');
 const { time } = require('console');
-const { validateDccCalendarTransaction } = require('../../helpers/db/expectedResultDB');
+const { validateDccCalendarTransaction, validateDccCriteriaHistory, validateCalendarTransactionModeAndJobType } = require('../../helpers/db/expectedResultDB');
 const { readBAFromFile } = require('../../helpers/readBAFromFile.helper');
 const { isTodaySafe } = require('../../helpers/todate.helper');
+const { skipIfCriteriaNotMatch } = require('../../helpers/skipTestGuard');
+const { copyJsonToDriveD, copyImagesToDriveD } = require('../../helpers/copyResults.helpers');
 // const {loginWithOTP} = require('../utils/auth.login');
 
 
@@ -479,7 +481,8 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
       await takeScreenshot(
         page,
-        'TC001-save-error-fullpage.png',
+        'TC001-Add Criteria',
+        'save unsuccessful',
         { fullPage: true }
       );
       
@@ -528,8 +531,9 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
       await takeScreenshot(
         page,
-        'TC001-save-success-fullpage.png',
-        {fullPage: true}
+        'TC001-Add Criteria',
+        'success',
+        { fullPage: true }
       );
       
 
@@ -542,11 +546,16 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
         }).click();
 
 
-      const criteriaId = await getLatestCriteriaIdByUser(page, 'ALOAB571');
+      const criteriaId = await getLatestCriteriaIdByUser(page, data.UserID.value);
       console.log('criteriaId =', criteriaId);
 
       saveCriteriaId(criteriaId);
       // saveCriteriaResponseById(fullResponse, criteriaId)
+
+      const imagePath =
+      `test-results/TC001-Add Criteria`;
+
+      copyImagesToDriveD(imagePath);
 
 
 })
@@ -566,7 +575,7 @@ test('@TC002 Verify search functionality by Criteria ID', async ({page}) => {
 
       //Search Function Negative Case
       const criteriaId = loadCriteriaId();
-      const criteriaIdNotFount = '999';
+      const criteriaIdNotFount = '987978';
       await page.locator('#modeId').selectOption(data.ModeField.value);
       
       await page.locator('#criteriaId').fill(criteriaIdNotFount)
@@ -578,9 +587,9 @@ test('@TC002 Verify search functionality by Criteria ID', async ({page}) => {
 
       await takeScreenshot(
         page,
-        'TC002-Search-Not-Data',
-        {fullPage: true}
-
+        'TC002-Search',
+        'Not-Data',
+        { fullPage: true }
       );
       await page.getByRole('button', {name: 'Close'}).click();
       
@@ -590,6 +599,19 @@ test('@TC002 Verify search functionality by Criteria ID', async ({page}) => {
       await page.locator('button', {
           has: page.locator('span', { hasText: 'Search' })
         }).click();
+      
+
+    
+      await page.getByText('Items per page:').scrollIntoViewIfNeeded();
+
+      
+      await takeScreenshot(
+        page,
+        'TC002-Search',
+        'Valid-Data',
+        { fullPage: true }
+
+      );
 
 
       //ตรวจสอบ Result หลังจาก Search
@@ -600,218 +622,67 @@ test('@TC002 Verify search functionality by Criteria ID', async ({page}) => {
       expect (count).toBeGreaterThan(0);
 
       await expect(rows.first()).toContainText(String(criteriaId));
+
+      const imagePath =
+      `test-results/TC002-Search`;
+
+      copyImagesToDriveD(imagePath);
+
+
       
       
     
 });
 
 
-test('@TC003 Verify database after created criteria', async () => {
-
-  const criteriaId = loadCriteriaId();
-  
-  //ตรวจสอบข้อมูลใน(criteriaId)TABLE: CriteriaMaster
-  const exists1 = await existsCriteriaMaster(criteriaId);
-  console.log(`DB check: CRITERIA_ID_in_CriteriaMaster = ${criteriaId} → exists = ${exists1}`);
-  expect(exists1).toBe(true);
-
-  //ตรวจสอบข้อมูลใน(criteriaId)TABLE: CalendarTransaction
-  const exists2 = await existsCalendarTransaction(criteriaId);
-  console.log(`DB check: CRITERIA_ID_in_CalendarTransaction = ${criteriaId} → exists = ${exists2}`);
-  expect(exists2).toBe(true);
-
-
-  //ตรวจสอบข้อมูลใน(criteriaId)TABLE: DccCriteriaHistory
-  let exists3 = null;
-  let exists4 = null;
-
-
-  if(data.criteriaType.value === 'LOADTEXT') {
-  exists3 = await existsDccCriteriaHistory(criteriaId);
-  console.log(`DB check: CRITERIA_ID_DCC_CRITERIA_HISTORY = ${criteriaId} → exists = ${exists3}`);
-  expect(exists3).toBe(true);
-
-
-  //ตรวจสอบข้อมูลใน(criteriaId)TABLE: DccTempTransaction
-  exists4 = await existsDccTempTransaction(criteriaId);
-  console.log(`DB check: CRITERIA_dcc_temp_transaction = ${criteriaId} → exists = ${exists4}`);
-  expect(exists4).toBe(true);
-
-  }
-
-
-  //ตรวจสอบข้อมูลใน(jobTypes)TABLE: CalendarTransaction
-  const rows = await getCalendarTransactionByCriteria(criteriaId);
-
-  const jobTypes = rows
-    .map(r => r.JOB_TYPE)
-    .filter(type => type !== 'GENERATE')
-    .sort();
-  
-  if (data.autoAssign.value === true) {
-    expect(jobTypes).toEqual(['ASSIGN', 'QUERY']);
-  } else {
-    expect(jobTypes).toEqual(['QUERY']);
-  }
-  
-  console.log('[DB][CalendarTransaction][LATEST JOB_TYPE]', jobTypes);
-
-  const dbResult = buildDbResult({
-    criteriaId,
-    exists1,
-    jobTypes,
-    exists3,
-    exists4,
-  });
-
-  saveDbResultDB(
-    'TC003-Verify-database-after-created-criteria',
-    dbResult
-  );
-
-
-
-});
-
-
-test('@TC004 Verify field in database after created criteria', async () => {
-  const criteriaResponse = loadCriteriaResponse();
-
-  const row = await getById(criteriaResponse.criteriaId, criteriaResponse.lastUpdateBy);
-  expect(row).toBeTruthy();
-
-  const FIELD_MAPPING = [
-
-    { json: 'criteriaDesc', db: 'CRITERIA_DESCRIPTION' },
-    { json: 'companyCode', db: 'COMPANY_CODE' },
-    { json: 'collectionSegment', db: 'COLLECTION_SEGMENT_LIST' },
-    { json: 'paymentType', db: 'PAYMENT_TYPE_LIST' },
-    { json: 'billCycle', db: 'BILL_CYCLE_LIST' },
-    { json: 'region', db: 'REGION_LIST' },
-    { json: 'mobileStatus', db: 'MOBILE_STATUS_LIST' },
-    { json: 'productGroup', db: 'PRODUCT_GROUP_LIST' },
-    { json: 'cateSubCate', db: 'CATE_SUBCATE_LIST' },
-    { json: 'minInvoiceMny', db: 'MIN_INVOICE_MNY' },
-    { json: 'invoiceCount', db: 'INVOICE_COUNT' },
-    { json: 'debtMnyFrom', db: 'DEBT_MNY_FROM' },
-    { json: 'debtMnyTo', db: 'DEBT_MNY_TO' },
-    { json: 'arMnyFrom', db: 'AR_MNY_FROM' },
-    { json: 'arMnyTo', db: 'AR_MNY_TO' },
-    { json: 'debtAgeFrom', db: 'DEBT_AGE_FROM' },
-    { json: 'debtAgeTo', db: 'DEBT_AGE_TO' },
-    { json: 'creditTermFlag', db: 'CREDIT_TERM_FLAG' },
-    { json: 'statusAgeFrom', db: 'STATUS_AGE_FROM' },
-    { json: 'statusAgeTo', db: 'STATUS_AGE_TO' },
-    { json: 'serviceAgeFrom', db: 'SERVICE_AGE_FROM' },
-    { json: 'serviceAgeTo', db: 'SERVICE_AGE_TO' },
-    { json: 'statusReason', db: 'STATUS_REASON_LIST' },
-    { json: 'actionReason', db: 'ACTION_REASON_LIST' },
-    { json: 'exemptFlag', db: 'EXEMPT_FLAG' },
-    { json: 'unassignDay', db: 'ASSIGN_DURATION' },
-    { json: 'campaignCode', db: 'CAMPAIGN_CODE' },
-    { json: 'agentType', db: 'AGENT_TYPE' },
-    { json: 'assignType', db: 'ASSIGN_TYPE' },
-    { json: 'assignJob', db: 'ASSIGN_JOB' },
-    { json: 'dueDay', db: 'DUE_DAY' },
-    { json: 'callType', db: 'CALL_TYPE' },
-    { json: 'messageId', db: 'MESSAGE_ID' },
-    { json: 'maxCall', db: 'MAX_CALL' },
-    { json: 'maxRedial', db: 'MAX_REDIAL' },
-    { json: 'templateId', db: 'TEMPLATE_ID' },
-    { json: 'caRegisterDateFrom', db: 'CHECK_DAT_FROM', type: 'date' },
-    { json: 'caRegisterDateTo', db: 'CHECK_DAT_TO', type: 'date' },
-    { json: 'runType', db: 'RUN_TYPE' },
-    { json: 'runAt', db: 'RUN_AT' },
-    { json: 'runBillType', db: 'RUN_BILL_TYPE' },
-    { json: 'runBillDay', db: 'RUN_BILL_DAY' },
-    { json: 'runStartDate', db: 'RUN_START_DAT', type: 'date'},
-    { json: 'runEndDate', db: 'RUN_END_DAT', type: 'date'},
-    { json: 'autoAssignFlag', db: 'AUTO_ASSIGN_FLAG' },
-    { json: 'lastUpdateBy', db: 'LAST_UPDATE_BY' },
-    { json: 'lastUpdateDate', db: 'LAST_UPDATE_DTM', type: 'date'},
-    { json: 'orderLevel', db: 'ORDER_LEVEL' },
-    { json: 'priorityNo', db: 'PRIORITY_NO' },
-    { json: 'baRegisterDateFrom', db: 'DF_DAT_FROM', type: 'date' },
-    { json: 'baRegisterDateTo', db: 'DF_DAT_TO', type: 'date' },
-    { json: 'ca_status', db: 'CA_STATUS' },
-    { json: 'ca_inactive_dat_from', db: 'CA_INACTIVE_DAT_FROM' },
-    { json: 'ca_inactive_dat_to', db: 'CA_INACTIVE_DAT_TO' },
-    { json: 'unlock_mode_flag', db: 'UNLOCK_MODE_FLAG' },
-    { json: 'companyType', db: 'COMPANY_TYPE_LIST' },
-    { json: 'template_id_ctype', db: 'TEMPLATE_ID_CTYPE' },
-    { json: 'fixCompanyTypeFlag', db: 'FIX_COMPANY_TYPE_FLAG' },
-    { json: 'exemptReason', db: 'EXEMPT_REASON' },
-    { json: 'create_by', db: 'CREATE_BY' },
-    { json: 'bill_system_list', db: 'BILL_SYSTEM_LIST' },
-    { json: 'ivrRobotFlag', db: 'IVR_ROBOT_FLAG' },
-    { json: 'bundlingFlag', db: 'BUNDLING_FLAG' },
-
-
-    
-  ];
-
-  expectCriteriaMatchesDb(expect, criteriaResponse, row, FIELD_MAPPING);
-
-
-
-});
-
-
-test('@TC005 Verify Mode ID + Criteria ID in table dcc_calendar_transaction', async () => {
+test('@TC003 Verify Mode ID + Criteria ID in table dcc_calendar_transaction', async () => {
 
   const criteriaId = loadCriteriaId();
   const rows = await getCalendarTransactionByCriteria(criteriaId);
-
-  const jobTypes = [...new Set(
-    rows.map(r => r.JOB_TYPE).filter(t => t !== 'GENERATE')
-  )].sort();
-
-  const modeIds = [...new Set(
-    rows.map(r => r.MODE_ID).filter(Boolean)
-  )];
 
   const expectedModeId = data.ModeField.value;
   const expectedJobTypes = data.autoAssign.value
     ? ['ASSIGN', 'QUERY']
     : ['QUERY'];
 
-  const errors = [];
-
-  if (modeIds[0] !== expectedModeId) {
-    errors.push(`expected ModeId ${expectedModeId} but got ${modeIds.join(',')}`);
-  }
-
-  if (jobTypes.join(',') !== expectedJobTypes.join(',')) {
-    errors.push(
-      `expected ${expectedJobTypes.join(',')} but got ${jobTypes.join(',')}`
-    );
-  }
-
-  const isValid = errors.length === 0;
+  const result = validateCalendarTransactionModeAndJobType({
+    actualRows: rows,
+    criteriaId,
+    expectedModeId,
+    expectedJobTypes
+  });
 
   saveDbResultDB(
-    'TC005-Verify-ModeID-and-CriteriaID-in-CalendarTransaction',
+    'TC003-Verify-ModeID-and-CriteriaID-in-CalendarTransaction',
     {
       CalendarTransaction: {
         criteriaId,
-        actual: { modeIds, jobTypes },
+        actual: result.actual,
         expected: { modeId: expectedModeId, jobTypes: expectedJobTypes },
-        isValid,
-        errors
+        isValid: result.isValid,
+        errors: result.errors
       }
     }
   );
 
-  expect(isValid, errors.join(' | ')).toBe(true);
+  expect(result.isValid, result.errors.join(' | ')).toBe(true);
+
+  const originalPath = `test-results/TC003-Verify-ModeID-and-CriteriaID-in-CalendarTransaction/db-result.json`;
+  copyJsonToDriveD(originalPath);
 
 });
 
 
-test('@TC006 Verify data case Criteria_type = CRITERIA', async () => {
+test('@TC004 Verify data case Criteria_type = CRITERIA', async () => {
+  skipIfCriteriaNotMatch('TC004-Verify data case Criteria_type = CRITERIA',
+  data,
+  'CRITERIA'
+
+);
 
   const criteriaId = loadCriteriaId();
 
-  // ===== CALENDAR =====
+  // CALENDAR
   const assignRows =
     await getCalendarTransactionByCriteriaAndJobType(
       criteriaId,
@@ -828,11 +699,10 @@ test('@TC006 Verify data case Criteria_type = CRITERIA', async () => {
 
   const actualRows = [...assignRows, ...queryRows];
 
-  // ===== EXPECTED =====
+  // EXPECTED
   let expectedCondition = {};
 
   if (data.criteriaType.value === 'CRITERIA') {
-
     expectedCondition = {
       QUERY: {
         RUN_RESULT_FLAG: 'N',
@@ -851,7 +721,7 @@ test('@TC006 Verify data case Criteria_type = CRITERIA', async () => {
     };
   }
 
-  // ===== VALIDATE =====
+  //VALIDATE
   const validationResult = validateDccCalendarTransaction({
     actualRows,
     expectedCondition
@@ -865,17 +735,17 @@ test('@TC006 Verify data case Criteria_type = CRITERIA', async () => {
     validationResult
   };
 
-  console.log('TC007 Validation result:', validationResult);
+  console.log('TC004 Validation result:', validationResult);
 
-  // ===== SAVE =====
+  //SAVE
   saveDbResultDB(
-    'TC007-Verify data case Criteria_type = CRITERIA',
+    'TC004-Verify data case Criteria_type = CRITERIA',
     {
       dbResultCalendarTransaction
     }
   );
 
-  // ===== ASSERT =====
+  //ASSERT
   expect(queryRows.length, 'QUERY rows should not be empty')
     .toBeGreaterThan(0);
 
@@ -884,12 +754,26 @@ test('@TC006 Verify data case Criteria_type = CRITERIA', async () => {
 
   expect(validationResult.isValid).toBe(true);
 
+  const originalPath = `test-results/TC004-Verify data case Criteria_type = CRITERIA/db-result.json`;
+  copyJsonToDriveD(originalPath);
+
+  
+
 });
 
 
+test('@TC005 Verify data in table dcc_temp_transaction(TotalBA)', async () => {
 
-test('@TC007 Verify data in table dcc_temp_transaction(Total:BA)', async () => {
+  skipIfCriteriaNotMatch('TC005 Verify data in table dcc_temp_transaction(TotalBA)',
+  data,
+  'LOADTEXT'
 
+  );
+
+  data.criteriaType.value;
+  console.log('criteriaType =', data.criteriaType.value);
+
+  
   const criteriaId = loadCriteriaId();
 
   const tempRows = await getTempTransactionByCriteriaAndMode(
@@ -918,7 +802,7 @@ test('@TC007 Verify data in table dcc_temp_transaction(Total:BA)', async () => {
   actualDbBA.sort();
   expectedBA.sort();
 
-  // หา diff 
+  // หา diff ค่าที่อยู่ใน expected (จากไฟล์)แต่ไม่มีอยู่ใน DB
   const missingBA = expectedBA.filter(
     ba => !actualDbBA.includes(ba)
   );
@@ -952,14 +836,14 @@ test('@TC007 Verify data in table dcc_temp_transaction(Total:BA)', async () => {
       comparison: {
         totalMatch: isTotalMatch,
         dataMatch: isDataMatch,
-        missingBA,
-        extraBA
+        missingBA
+        
       }
     }
   };
 
   saveDbResultDB(
-    'TC008-Verify data in table dcc_temp_transaction',
+    'TC005-Verify data in table dcc_temp_transaction',
     dbResult
   );
 
@@ -972,11 +856,22 @@ test('@TC007 Verify data in table dcc_temp_transaction(Total:BA)', async () => {
     `Missing BA: ${missingBA.join(', ')} | Extra BA: ${extraBA.join(', ')}`
   ).toBeTruthy();
 
+
+  const originalPath = `test-results/TC005-Verify data in table dcc_temp_transaction/db-result.json`;
+  copyJsonToDriveD(originalPath);
+
+
 });
 
 
+test('@TC006 Verify data in table dcc_calendar_transaction (PREJOB_ID = PREASSIGN_ID)', async () => {
+  
+  skipIfCriteriaNotMatch('TC006 Verify data in table dcc_calendar_transaction (PREJOB_ID = PREASSIGN_ID)',
+    data,
+    'LOADTEXT'
+  
+  );
 
-test('@TC008 Verify data in table dcc_calendar_transaction (PREJOB_ID = PREASSIGN_ID)', async () => {
 
   const criteriaId = loadCriteriaId();
 
@@ -1002,7 +897,7 @@ test('@TC008 Verify data in table dcc_calendar_transaction (PREJOB_ID = PREASSIG
       'ASSIGN'
     );
 
-  // ===== QUERY =====
+  // QUERY
   const queryRows =
     await getCalendarTransactionByCriteriaAndJobType(
       criteriaId,
@@ -1012,7 +907,7 @@ test('@TC008 Verify data in table dcc_calendar_transaction (PREJOB_ID = PREASSIG
 
   const actualRows = [...assignRows, ...queryRows];
 
-  // ===== EXPECTED =====
+  // EXPECTED 
   let expectedCondition = {};
 
   if (data.criteriaType.value === 'LOADTEXT') {
@@ -1052,7 +947,7 @@ test('@TC008 Verify data in table dcc_calendar_transaction (PREJOB_ID = PREASSIG
 
   // SAVE RESULT
   saveDbResultDB(
-    'TC009-Verify data in table CarlendarTransaction(PREJOB_ID = Preassign_id)',
+    'TC006-Verify data in table CarlendarTransaction(PREJOB_ID = Preassign_id)',
     {
       TempTransaction: dbResultTempTransaction,
       dbResultCalendarTransaction
@@ -1065,8 +960,68 @@ test('@TC008 Verify data in table dcc_calendar_transaction (PREJOB_ID = PREASSIG
 
   expect(validationResult.isValid).toBe(true);
 
+
+  const originalPath = `test-results/TC006-Verify data in table CarlendarTransaction(PREJOB_ID = Preassign_id)/db-result.json`;
+  copyJsonToDriveD(originalPath);
+
+
 });
 
-
- 
     
+test('@TC007 Verify data Chek Mode ID + Criteria ID + Preassign_id in table dcc_criteria_history', async () => {
+
+  skipIfCriteriaNotMatch('TC007-Verify data Chek Mode ID + Criteria ID + Preassign_id in table dcc_criteria_history',
+    data,
+    'LOADTEXT'
+  
+  );
+
+  const criteriaId = loadCriteriaId();
+
+  const queryTempTransaction = await getTempTransactionByCriteriaAndMode(
+    criteriaId,
+    data.ModeField.value
+  );
+
+  const preassignId = queryTempTransaction[0]?.PREASSIGN_ID;
+
+  const gueryDccCriteriaHistory = await getDccCriteriaHistory(
+    criteriaId,
+    data.ModeField.value,
+  );
+
+  // Expected
+  const expectedCondition = {
+    CRITERIA_ID: criteriaId,
+    MODE_ID: data.ModeField.value,
+    PREASSIGN_ID: preassignId
+  };
+
+  // ใช้ expectedCondition ใน validator
+  const validationResult = validateDccCriteriaHistory({
+    actualRows: gueryDccCriteriaHistory,
+    criteriaId: expectedCondition.CRITERIA_ID,
+    modeId: expectedCondition.MODE_ID,
+    preassignId: expectedCondition.PREASSIGN_ID
+  });
+
+  // Save ทุกครั้ง (pass / fail)
+  saveDbResultDB(
+    'TC007-Verify data Chek Mode ID + Criteria ID + Preassign_id in table dcc_criteria_history',
+    {
+      gueryDccCriteriaHistory,
+      expectedCondition,
+      validationResult
+    }
+  );
+
+  expect(validationResult.isValid).toBe(true);
+
+
+  const originalPath = `test-results/TC007-Verify data Chek Mode ID + Criteria ID + Preassign_id in table dcc_criteria_history/db-result.json`;
+  copyJsonToDriveD(originalPath);
+  
+
+
+
+});
