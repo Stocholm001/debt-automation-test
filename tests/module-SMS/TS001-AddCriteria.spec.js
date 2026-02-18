@@ -488,6 +488,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       
       await page.getByRole('button', {name: ' Close '}).click();
       
+      
       const today = new Date().toISOString().split('T')[0];
 			await page.evaluate(({today}) => {
 				const input = document.querySelector('#oneTimeOnlyDate');
@@ -547,8 +548,9 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
 
       const criteriaId = await getLatestCriteriaIdByUser(page, data.UserID.value);
+      console.log('UserID =', data.UserID.value);
       console.log('criteriaId =', criteriaId);
-
+      
       saveCriteriaId(criteriaId);
       // saveCriteriaResponseById(fullResponse, criteriaId)
 
