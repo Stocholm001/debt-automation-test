@@ -25,7 +25,8 @@ export default defineConfig({
 
   
   use: {
-    headless: false,
+    // headless: false,
+    headless: process.env.CI ? true : false,
     ignoreHTTPSErrors: true,
     navigationTimeout: 180_000,
     actionTimeout: 60_000,
@@ -41,29 +42,73 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
 
-  /* =======================
-     Projects
-     ======================= */
-  projects: [
-    {
-      name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        launchOptions: {
-          args: [
-            '--disable-web-security',
-            '--allow-running-insecure-content',
-            '--disable-features=IsolateOrigins,site-per-process',
-            '--disable-site-isolation-trials',
-          ],
-        },
+ 
+
+  //projects
+
+//   projects: [
+//     {
+//       name: 'chromium',
+//       use: {
+//         ...devices['Desktop Chrome'],
+//         launchOptions: {
+//           args: [
+//             '--disable-web-security',
+//             '--allow-running-insecure-content',
+//             '--disable-features=IsolateOrigins,site-per-process',
+//             '--disable-site-isolation-trials',
+//           ],
+//         },
+//       },
+//     },
+
+//     // DB test → ไม่ใช้ browser
+//     {
+//       name: 'db',
+//       testMatch: /.*\.db\.spec\.js/,
+//     },
+//   ],
+// });
+
+projects: [
+  // =============================
+  // SMS Module
+  // =============================
+  {
+    name: 'SMS',
+    testDir: './tests/module-SMS',
+    use: {
+      ...devices['Desktop Chrome'],
+      launchOptions: {
+        args: [
+          '--disable-web-security',
+          '--allow-running-insecure-content',
+          '--disable-features=IsolateOrigins,site-per-process',
+          '--disable-site-isolation-trials',
+        ],
       },
     },
+  },
 
-    // DB test → ไม่ใช้ browser
-    {
-      name: 'db',
-      testMatch: /.*\.db\.spec\.js/,
+  // =============================
+  // OM Module
+  // =============================
+  {
+    name: 'OM',
+    testDir: './tests/module-OM',
+    use: {
+      ...devices['Desktop Chrome'],
     },
-  ],
+  },
+
+  // =============================
+  // DB Test
+  // =============================
+  {
+    name: 'db',
+    testMatch: /.*\.db\.spec\.js/,
+  },
+],
+
 });
+

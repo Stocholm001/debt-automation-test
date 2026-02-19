@@ -285,6 +285,20 @@ module.exports = {
         value: 'C:\\Users\\aloab571\\Documents\\Test1.txt',
 
     },
+
+    MobileStatusModeTS: {
+        value:
+            //'TSC',
+            'Select All'
+        
+    },
+
+    MobileStatusModeTSC: {
+        value:
+            //'TSC',
+            'ALL'
+        
+    },
     
 
         

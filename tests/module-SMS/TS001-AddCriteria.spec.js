@@ -254,20 +254,27 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     //Radio button in exemptFlag(Y, N, A)
     await radioButtonExemptFlag(page, data.ExemptRadioButton.value);
 
-
+    
     //BA Status Field
     await openDropdown(page, 'BAStatus');
     await selectMultiSelectOption(page, 'Active');
     await page.getByText('Add criteria').click();
 
 
-    //MobileStatus Field
+    //MobileStatus Field TS
+    if(data.ModeField.value === 'TS'){
     await openDropdown(page, 'MobileStatus');
-    await selectMultiSelectOption(page, 'Select All');
+    await selectMultiSelectOption(page, data.MobileStatusModeTS.value);
     await page.getByText('Add criteria').click();
+    };
 
 
+    //MobileStatus Field TSC
+    if(data.ModeField.value === 'TSC'){
+    await page.locator('#mobileStatus').selectOption(data.MobileStatusModeTSC.value);
+    };
 
+    // await page.pause();
     //ScrollToBARegisterDate Field
     const ScrollToBARegisterDate = page.locator('#baRegisterDateTo');
     await ScrollToBARegisterDate.scrollIntoViewIfNeeded();
@@ -320,7 +327,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     
     //Category and Sub Category Field
     await selectCategoryWithSub(page, data.CategoryAndSubCategory)
-
+    // await page.pause();
     
     //Assign Job Field
     await page.locator('#assignJob').selectOption(data.AssignJobField.value);
@@ -335,7 +342,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
         .check();
     }
 
-
+    
     await MsgIDmain(page, data.MsgID.Main);
     await page.getByRole('button', {name: ' Submit '}).click();
     
@@ -1027,3 +1034,6 @@ test('@TC007 Verify data Chek Mode ID + Criteria ID + Preassign_id in table dcc_
 
 
 });
+
+
+
