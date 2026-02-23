@@ -30,6 +30,7 @@ const { readBAFromFile } = require('../../helpers/readBAFromFile.helper');
 const { isTodaySafe } = require('../../helpers/todate.helper');
 const { skipIfCriteriaNotMatch } = require('../../helpers/skipTestGuard');
 const { copyJsonToDriveD, copyImagesToDriveD } = require('../../helpers/copyResults.helpers');
+const { resolveMsgId, selectMsgId, handleSecondFlow } = require('../../helpers/FCMsgID.helpers'); 
 // const {loginWithOTP} = require('../utils/auth.login');
 
 
@@ -76,11 +77,13 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
     //companyType Field
     await page.locator('#companyType').click();
-    await clickPlusOf(page, data.companyTypemulltiSelect.ComCode, data.companyTypemulltiSelect.ComType); 
-    // await checkAllSubsUnder(page, data.companyTypeAll.value);
-  
 
-    
+    if(data.companyTypeAllOption.value === true){
+      await checkAllSubsUnder(page, data.companyTypeAll.value);
+    }else {
+      await clickPlusOf(page, data.companyTypemulltiSelect.ComCode, data.companyTypemulltiSelect.ComType); 
+    }
+
     // await page.getByRole('checkbox', {name: 'AWN'}).check();
     // await page.getByRole('checkbox', {name: 'AWN/AWN : Mobile 3G'}).check();
     // await page.getByRole('checkbox', {name: 'AIR/AIR : Air Net'}).check();
@@ -334,54 +337,67 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
 
     //Msg ID (Main) * 
-    await page.locator('#messageId').click();
-    async function MsgIDmain(page, text) {
-      await page
-        .locator('tr', {hasText: text})
-        .locator('input[type=checkbox]')
-        .check();
-    }
+    // await page.locator('#messageId').click();
+    // async function MsgIDmain(page, text) {
+    //   await page
+    //     .locator('tr', {hasText: text})
+    //     .locator('input[type=checkbox]')
+    //     .check();
+    // }
 
     
-    await MsgIDmain(page, data.MsgID.Main);
-    await page.getByRole('button', {name: ' Submit '}).click();
+    // await MsgIDmain(page, data.MsgID.Main);
+    // await page.getByRole('button', {name: ' Submit '}).click();
     
  
-    // Msg ID (Second) : ทำเฉพาะตอนเป็น Mandatory*
-    const msgSecondLabel = page.locator('label', { hasText: 'Msg ID (Second)' });
-    const isMsgSecondRequired = await msgSecondLabel.locator('text=*').isVisible().catch(() => false);
+    // // Msg ID (Second): ทำเฉพาะตอนเป็น Mandatory*
+    // const msgSecondLabel = page.locator('label', { hasText: 'Msg ID (Second)' });
+    // const isMsgSecondRequired = await msgSecondLabel.locator('text=*').isVisible().catch(() => false);
     
-    if (isMsgSecondRequired) {
-    // เปิด popup เลือก Msg ID (Second)
-    await page.locator('#messageIdFbb').click();
+    // if (isMsgSecondRequired) {
+    // // เปิด popup เลือก Msg ID (Second)
+    // await page.locator('#messageIdFbb').click();
     
-    const msgIds = [data.MsgID.Second];
-    for (const id of msgIds) {
-      await page.locator('tr', { hasText: id })
-      .locator('input[type="checkbox"]')
-      .first()
-      .check();
+    // const msgIds = [data.MsgID.Second];
+    // for (const id of msgIds) {
+    //   await page.locator('tr', { hasText: id })
+    //   .locator('input[type="checkbox"]')
+    //   .first()
+    //   .check();
     
-      await page.getByRole('button', { name: /Submit/i }).click();
+    //   await page.getByRole('button', { name: /Submit/i }).click();
     
-      // ถ้าเจอ Data not found > ปิด dialog ของมัน แล้วไปตัวถัดไป
-      const warn = page.locator('mat-dialog-container', {
-      has: page.getByText(/Data not found/i),
-      });
+    //   // ถ้าเจอ Data not found > ปิด dialog ของมัน แล้วไปตัวถัดไป
+    //   const warn = page.locator('mat-dialog-container', {
+    //   has: page.getByText(/Data not found/i),
+    //   });
     
-      if (await warn.isVisible().catch(() => false)) {
-      await warn.getByRole('button', { name: /^Close$/i }).click();
-      await warn.waitFor({ state: 'hidden', timeout: 10_000 });
-      continue;
-      }
+    //   if (await warn.isVisible().catch(() => false)) {
+    //   await warn.getByRole('button', { name: /^Close$/i }).click();
+    //   await warn.waitFor({ state: 'hidden', timeout: 10_000 });
+    //   continue;
+    //   }
     
-      // รอ popup company type ถัดไปพร้อม (ถ้ามี)
-      await page.getByRole('button', { name: /Submit/i })
-      .waitFor({ state: 'visible', timeout: 15_000 })
-      .catch(() => {});
-      }
-    }
-
+    //   // รอ popup company type ถัดไปพร้อม (ถ้ามี)
+    //   await page.getByRole('button', { name: /Submit/i })
+    //   .waitFor({ state: 'visible', timeout: 15_000 })
+    //   .catch(() => {});
+    //   }
+    // }
+    const msgId = data.ivrRobotFlag.value
+    ? 'MSAD000395'
+    : 'MSAD000074';
+  
+    await selectMsgId(
+      page,
+      '#messageId',
+      resolveMsgId(msgId)
+    );
+    
+    await handleSecondFlow(page);
+    
+    
+    
 
       //Due Day Field
       await page.getByText('Add criteria').click();
@@ -458,7 +474,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 			}, { runStartDatTo });
 			
 			}
-
+      // await page.pause();
 
       //autoAssign
       if (data.autoAssign.value) {

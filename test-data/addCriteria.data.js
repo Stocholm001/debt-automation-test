@@ -74,6 +74,9 @@ module.exports = {
 
         ]
     },
+    companyTypeAllOption: {
+        value: true 
+    },
     companyTypeAll: {
         value:[
             //'AIR',
@@ -205,7 +208,7 @@ module.exports = {
 
 
     ivrRobotFlag: {
-        value: true
+        value: false
 
     },
 
@@ -288,7 +291,7 @@ module.exports = {
 
     MobileStatusModeTS: {
         value:
-            //'TSC',
+            //'TS',
             'Select All'
         
     },
