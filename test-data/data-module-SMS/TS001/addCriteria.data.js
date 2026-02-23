@@ -5,7 +5,7 @@ const {
         WOC_OPTIONS,
         EXEMPT_OPTIONS,  
         todayPlusDaysLocalYYYYMMDD
-        } = require('../test-data/variableCriteria.js');
+        } = require('../data-module-SMS/variableCriteria');
 
 
 
