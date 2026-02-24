@@ -4,22 +4,44 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export default async () => {
-  const browser = await chromium.launch();
-  const page = await browser.newPage();
+  const browser = await chromium.launch({ headless: true }); 
+  const context = await browser.newContext();
+  const page = await context.newPage();
 
-  console.log("USER:", process.env.USERNAME);
-  console.log("PASS:", process.env.PASSWORD);
+  if (!process.env.APP_URL || !process.env.APP_USERNAME || !process.env.APP_PASSWORD) {
+    throw new Error("Missing environment variables (.env)");
+  }
 
-  await page.goto(process.env.APP_URL);
-  await page.locator('#username').click();
-  await page.locator('#username').fill(process.env.USERNAME);
-  await page.locator('#username').press('Tab');
-  await page.locator('#password').fill(process.env.PASSWORD);
-  await page.getByRole('button', { name: 'Log in' }).click();
-
+  await page.goto(process.env.APP_URL, { waitUntil: 'networkidle' });
   
+  console.log('USERNAME:', process.env.APP_USERNAME);
+  console.log('PASSWORD:', process.env.APP_PASSWORD);
 
-  await page.context().storageState({ path: 'storage/auth.json' });
+  await page.fill('#username', process.env.APP_USERNAME);
+  await page.fill('#password', process.env.APP_PASSWORD);
+
+  await Promise.all([
+    page.waitForURL('**/tele/home'),
+    page.getByRole('button', { name: 'Log in' }).click()
+  ]);
+
+  // รอ element ที่มีเฉพาะหลัง login เท่านั้น
+  await page.waitForSelector('body', { state: 'attached' });
+
+  // ตรวจสอบว่าหลุดหน้า login แล้ว
+  if (page.url().includes('login')) {
+    throw new Error('Login failed - still on login page');
+  }
+
+  //  ตรวจสอบ cookie สำคัญ
+  const cookies = await context.cookies();
+  const hasAuthCookie = cookies.some(c => c.name === 'commonAuthId');
+
+  if (!hasAuthCookie) {
+    throw new Error('Login failed - auth cookie not found');
+  }
+
+  await context.storageState({ path: 'storage/auth.json' });
 
   await browser.close();
 };
