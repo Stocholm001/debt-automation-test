@@ -10,6 +10,9 @@ const {
 
 
 module.exports = {
+  
+ A: {
+
     UserID: {
         value: 'ALOAB571'
         //*ต้องเปลี่ยนตาม Username และ Password ที่ใช้ Login */
@@ -17,8 +20,8 @@ module.exports = {
          },
 
     criteriaType: {
-       value: CRITERIA_TYPE.LOADTEXT
-       //value: CRITERIA_TYPE.CRITERIA
+       //value: CRITERIA_TYPE.LOADTEXT
+       value: CRITERIA_TYPE.CRITERIA
     
         },
 
@@ -207,11 +210,6 @@ module.exports = {
     },    
 
 
-    ivrRobotFlag: {
-        value: false
-
-    },
-
 
     NegoRadioButton:{
         value:
@@ -272,10 +270,18 @@ module.exports = {
         // value: 'POST-DD'
     },
 
+    SendIVRRobotFlag: {
+        value: false
+
+    },
+
 
     MsgID:{
-        Main:[
+        MainIvrRobotTrue:[
             'MSAD000395',
+        ],
+        MainIvrRobotFalse:[
+            'MSAD000074',
         ],
         Second:[
             'MSAD000249',
@@ -319,7 +325,10 @@ module.exports = {
                 
     },        
 
+ }
       
-      
-    
+
+ 
+
+
 }

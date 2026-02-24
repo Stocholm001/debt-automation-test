@@ -3,7 +3,7 @@ const { exec } = require('child_process');
 const { selectCategoryWithSub } = require('../../helpers/CategorySubCat.helper');
 const { dropdownIndex, openDropdown, selectMultiSelectOption } = require('../../helpers/DropdowIndex.helper');
 const { clickPlusOf, checkAllSubsUnder } = require('../../helpers/AddButtonCompanyType.helpers');
-const data = require('../../test-data/data-module-SMS/TS001/addCriteria.data');
+const testdata = require('../../test-data/data-module-SMS/TS001/addCriteria.data');
 const { expectSelectedRegionCodes, expectSelectedcompanyCode, expectSelectedbillCycleField, expectSelectedpaymentTypeField } = require('../../helpers/expecCheckboxField.helpers');
 const { radioButtonrunTimeFlag, selectRunWeekDay, billCycleValue, setOneTimeOnlyDate, selectRunMonth  } = require('../../helpers/runTime.helpers');
 // const { existsCriteria, getById } = require('../helpers/db/criteriaRepo');
@@ -38,6 +38,7 @@ const { resolveMsgId, selectMsgId, handleSecondFlow } = require('../../helpers/F
 
 test('@TC001 Add Criteria DMSTE004', async ({page}) => {
   test.setTimeout(0);
+  const data = testdata.A;
     await page.goto(process.env.APP_URL);
   
     await expect(
@@ -241,7 +242,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
 
     //Send IVR Robot Checkbox
-    if(data.ivrRobotFlag.value === true) {
+    if(data.SendIVRRobotFlag.value === true) {
       await page.locator('#ivrRobotFlag-input').check();
     }
   
@@ -384,16 +385,16 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     //   .catch(() => {});
     //   }
     // }
-    const msgId = data.ivrRobotFlag.value
-    ? 'MSAD000395'
-    : 'MSAD000074';
+    const msgId = data.SendIVRRobotFlag.value
+    ? data.MsgID.MainIvrRobotTrue
+    : data.MsgID.MainIvrRobotFalse
   
     await selectMsgId(
       page,
       '#messageId',
       resolveMsgId(msgId)
     );
-    
+    await page.pause();
     await handleSecondFlow(page);
     
     

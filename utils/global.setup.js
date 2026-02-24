@@ -7,8 +7,8 @@ export default async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
 
-  // console.log("USER:", process.env.USERNAMES);
-  // console.log("PASS:", process.env.PASSWORDS);
+  console.log("USER:", process.env.USERNAME);
+  console.log("PASS:", process.env.PASSWORD);
 
   await page.goto(process.env.APP_URL);
   await page.locator('#username').click();
