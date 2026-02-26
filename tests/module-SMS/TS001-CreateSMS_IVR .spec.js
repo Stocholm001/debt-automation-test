@@ -76,16 +76,11 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
     //companyType Field
     await page.locator('#companyType').click();
-
-    if(data.companyTypeAllOption.value === true){
-      await checkAllSubsUnder(page, data.companyTypeAll.value);
-    }else {
-      await clickPlusOf(page, data.companyTypemulltiSelect.ComCode, data.companyTypemulltiSelect.ComType); 
-    }
-
-    // await page.getByRole('checkbox', {name: 'AWN'}).check();
-    // await page.getByRole('checkbox', {name: 'AWN/AWN : Mobile 3G'}).check();
-    // await page.getByRole('checkbox', {name: 'AIR/AIR : Air Net'}).check();
+      if(data.companyTypeAllOption.value === true){
+        await checkAllSubsUnder(page, data.companyTypeAll.value);
+      }else {
+        await clickPlusOf(page, data.companyTypemulltiSelect.ComCode, data.companyTypemulltiSelect.ComType); 
+      }
     await page.getByRole('button', {name: ' Submit '}).click();
     
 
@@ -131,27 +126,11 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     
 
     //Broadband Only Field
-    async function BroadbandOptionCheckbox(page, OptionCheckbox = true) {
-    //   const checkbox = page.locator('#broadbandOnly-input')
-
-    //   if (OptionCheckbox) {
-    //     if (!(await checkbox.isChecked())) {
-    //       await checkbox.check();
-    //     }
-    //   } else {
-    //     if (await checkbox.isChecked()) {
-    //       await checkbox.uncheck();
-    //     }
-    //   }
-    }
-
-    // await BroadbandOptionCheckbox(page, false);
     if(data.BroadbandCheckbox.value === true){
       await page.locator('#broadbandOnly-input').check();
     }
 
     
-
     //Collection Segment
     await page.locator('#collectionSegment').click();
 
@@ -186,12 +165,9 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     //radioButton(Device Contract Only, Non Device Contract, ALL)
     await radioButtonSelectDevice(page, data.DeviceContractRadio.value);
     
-
-
     //DebtAmountFrom, DebtAmountTo
     await page.locator('#debtAmountFrom input').fill(data.DebtAmount.From.value);
     await page.locator('#debtAmountTo input').fill(data.DebtAmount.To.value);
-
 
     //DebtAgeFrom, DebtAgeTo
     await page.locator('#debtAgeFrom input').fill(data.DebtAge.From.value);
@@ -206,7 +182,6 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       await page.locator('#checkLockModeFlag-input').check();
     }
 
-    
     //(+Credit Term) Field
     if(data.CreditTerm.value === true){
       await page.locator('#creditTremFlag-input').check();
@@ -225,16 +200,6 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       input.dispatchEvent(new Event('change', { bubbles: true }));
       input.dispatchEvent(new Event('blur', { bubbles: true }));
     });
-
-    
-		// const suspendDate = data.suspendDateField.value;
-		// 	  await page.evaluate(({ suspendDate }) => {
-		// 		const input = document.querySelector('#suspendDate');
-		// 		input.value = suspendDate;
-		// 		input.dispatchEvent(new Event('input', { bubbles: true }));
-		// 		input.dispatchEvent(new Event('change', { bubbles: true }));
-		// 		input.dispatchEvent(new Event('blur', { bubbles: true }));
-		// 	  }, { suspendDate });
 
 
     //Send IVR Robot Checkbox
@@ -430,8 +395,6 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       //Frequency Tab
       await page.getByText('Frequency').click();
       
-
-
 
 			//runStartDatFrom and runStartDatTo
 			const runStartDatFrom = data.runStartDat.From;
