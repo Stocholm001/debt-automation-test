@@ -3,9 +3,10 @@ const { exec } = require('child_process');
 const { selectCategoryWithSub } = require('../../helpers/CategorySubCat.helper');
 const { dropdownIndex, openDropdown, selectMultiSelectOption } = require('../../helpers/DropdowIndex.helper');
 const { clickPlusOf, checkAllSubsUnder } = require('../../helpers/AddButtonCompanyType.helpers');
-const testdata = require('../../test-data/data-module-SMS/TS001/addCriteria.data');
+const datasets = require('../../test-data/data-module-SMS/TS001/addCriteria.data');
+const data = datasets.value;
 const { expectSelectedRegionCodes, expectSelectedcompanyCode, expectSelectedbillCycleField, expectSelectedpaymentTypeField } = require('../../helpers/expecCheckboxField.helpers');
-const { radioButtonrunTimeFlag, selectRunWeekDay, billCycleValue, setOneTimeOnlyDate, selectRunMonth  } = require('../../helpers/runTime.helpers');
+const { radioButtonrunTimeFlag, selectRunWeekDay, billCycleValue, setOneTimeOnlyDate, selectRunMonth, selectBillCycleCheckbox  } = require('../../helpers/runTime.helpers');
 // const { existsCriteria, getById } = require('../helpers/db/criteriaRepo');
 const db = require('../../helpers/db/oracleClient');
 const { expectDialog } = require('../../helpers/ui/dialog.helper');
@@ -23,24 +24,21 @@ const { saveDbResultDB } = require('../../helpers/saveDbResultDB.helper')
 const { existsDccCriteriaHistory, existsDccTempTransaction } = require('../../helpers/db/loadtextRepo');
 const { buildDbResult, DbResultInCalendarTransaction, DbResultCalendarTransactionByJobType, buildTempTransactionResult } = require('../../helpers/db/dbResult');
 const { takeScreenshot } = require('../../helpers/takeScreenshot.helper')
-const { radioButtonSelectDevice, radioButtonNegoFlag, radioButtonWocFlag, radioButtonExemptFlag } = require('../../helpers/radioButton.helper');
+const { radioButtonSelectDevice, radioButtonNegoFlag, radioButtonWocFlag, radioButtonExemptFlag, radioOptionInBillCycle } = require('../../helpers/radioButton.helper');
 const { time } = require('console');
 const { validateDccCalendarTransaction, validateDccCriteriaHistory, validateCalendarTransactionModeAndJobType } = require('../../helpers/db/expectedResultDB');
 const { readBAFromFile } = require('../../helpers/readBAFromFile.helper');
 const { isTodaySafe } = require('../../helpers/todate.helper');
 const { skipIfCriteriaNotMatch } = require('../../helpers/skipTestGuard');
 const { copyJsonToDriveD, copyImagesToDriveD } = require('../../helpers/copyResults.helpers');
-const { resolveMsgId, selectMsgId, handleSecondFlow } = require('../../helpers/FCMsgID.helpers'); 
-// const {loginWithOTP} = require('../utils/auth.login');
+const { resolveMsgId, selectMsgId, handleSecondFlow } = require('../../helpers/FCMsgID.helpers');
 
 
 
 
 test('@TC001 Add Criteria DMSTE004', async ({page}) => {
   test.setTimeout(0);
-  const data = testdata.A;
     await page.goto(process.env.APP_URL);
-  
     await expect(
     page.getByText('SMS/IVR')
     ).toBeVisible({ timeout: 90_000 });
@@ -181,8 +179,6 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     }
 
     await CollectionSegment(page, data.CollectionSegmentOptions.value);
-    // await CollectionSegment(page, 'A60-SP');
-    // await CollectionSegment(page, 'A60-AA');
 
     await page.getByRole('button', {name: ' Submit '}).click();
     
@@ -261,7 +257,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     
     //BA Status Field
     await openDropdown(page, 'BAStatus');
-    await selectMultiSelectOption(page, 'Active');
+    await selectMultiSelectOption(page, data.BAStatusField.value);
     await page.getByText('Add criteria').click();
 
 
@@ -394,7 +390,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       '#messageId',
       resolveMsgId(msgId)
     );
-    await page.pause();
+
     await handleSecondFlow(page);
     
     
@@ -402,19 +398,18 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 
       //Due Day Field
       await page.getByText('Add criteria').click();
-      await page.locator('#dueDay input').fill('1')
+      await page.locator('#dueDay input').fill(data.DueDay.value);
 
 
       //Product Group 
       await openDropdown(page, 'ProductGroup');
-      await selectMultiSelectOption(page,'ALL');
+      await selectMultiSelectOption(page, data.ProductGroup.value);
       await page.getByText('Add criteria').click();
+      console.log('Product Group:', data.ProductGroup.value);
 
 
       //Priority Field
-      await page.locator('#priorityNo input').fill('');
-      await page.locator('#priorityNo input').fill('2');
-
+      await page.locator('#priorityNo input').fill(data.Priority.value);
 
       //ScrollToBARegisterDate Field
       // const ScrollToBARegisterDate = page.locator('#isLoadText-input');
@@ -427,30 +422,15 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       console.log('data.criteriaType.value =', data.criteriaType.value);
       
 
-      //ScrollToBARegisterDate Field
-      const ScrollToTop = page.getByText('Frequency');
-      await ScrollToTop.scrollIntoViewIfNeeded();
+    //   //ScrollToBARegisterDate Field
+    //   const ScrollToTop = page.getByText('Frequency');
+    //   await ScrollToTop.scrollIntoViewIfNeeded();
 
-
-
+      //หน้าจอที่2
       //Frequency Tab
       await page.getByText('Frequency').click();
+      
 
-
-      if (data.criteriaType.value === 'CRITERIA') {
-      //Run Time option
-        await radioButtonrunTimeFlag(page, 'D');
-
-
-        // await selectRunWeekDay(page, 'Friday'); // Sunday , Monday , Tuesday , Wednesday ,  Friday ,  Thursday
-
-
-        //billCycleValue
-        // await page.locator('#billCycleValue').click();
-        // await billCycleValue(page, '14');
-        // await page.getByRole('button', {name: ' Submit '}).click();
-
-      }
 
 
 			//runStartDatFrom and runStartDatTo
@@ -498,6 +478,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 				input.dispatchEvent(new Event('blur', { bubbles: true }));
 			});
 
+
       await page.getByRole('button', {name: ' Save '}).click();
 
       const popupError = page.getByRole('dialog');
@@ -513,6 +494,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
       await page.getByRole('button', {name: ' Close '}).click();
       
       
+
       const today = new Date().toISOString().split('T')[0];
 			await page.evaluate(({today}) => {
 				const input = document.querySelector('#oneTimeOnlyDate');
@@ -522,23 +504,37 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 				input.dispatchEvent(new Event('blur', { bubbles: true }));
 			},{today});
 
-      
-      
-      if (data.criteriaType.value === 'CRITERIA') {
-        
-        //Run Time option
-        await radioButtonrunTimeFlag(page, 'D');
 
+    //Run Time option
+    if (data.criteriaType.value === 'CRITERIA') {
+      if (data.runTimeSelect.value === 'D'){
+        await radioButtonrunTimeFlag(page, data.runTimeSelect.value);
 
-            // await selectRunWeekDay(page, 'Friday'); // Sunday , Monday , Tuesday , Wednesday ,  Friday ,  Thursday
+      } else if(data.runTimeSelect.value === 'W'){
+        await radioButtonrunTimeFlag(page, data.runTimeSelect.value);
+        await selectRunWeekDay(page, 'Tuesday');
+          
+      } else if(data.runTimeSelect.value === 'B'){
+        await radioButtonrunTimeFlag(page, data.runTimeSelect.value);
+        await page.locator('#billCycleValue').click();
+        await selectBillCycleCheckbox(page, '11');
+        await radioOptionInBillCycle(page, data.BillCycleBeforeOrAfter.value, data.BillCycleValueDay.value);
 
+      } else if(data.runTimeSelect.value === 'O'){
+        await radioButtonrunTimeFlag(page, data.runTimeSelect.value);
+        await setOneTimeOnlyDate(page, data.OneTimeOnlyDate.value );
 
-            //billCycleValue
-            // await page.locator('#billCycleValue').click();
-            // await billCycleValue(page, '14');
-            // await page.getByRole('button', {name: ' Submit '}).click();
+      }else if(data.runTimeSelect.value === 'M'){
+      await radioButtonrunTimeFlag(page, data.runTimeSelect.value);
+      await selectRunMonth(page, data.Monthly.value);
+      if(data.lastDayOfMonthFlag.value === true){
+        await page.locator('#lastDayOfMonthFlag-input').check();
+        }
       }
+
+    }
       
+    await page.pause();
 
       await page.getByRole('button', {name: ' Save '}).click();
       

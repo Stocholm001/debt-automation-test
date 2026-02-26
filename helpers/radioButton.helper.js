@@ -36,6 +36,32 @@ async function radioButtonWocFlag(page, value) {
   }
 
 
+  async function radioOptionInBillCycle(page, radioValue, inputValue) {
+
+    const billCycleGroup = page.locator(
+      'mat-radio-group[formcontrolname="billRunType"]'
+    );
+  
+    await billCycleGroup
+      .locator(`input[type="radio"][value="${radioValue}"]`)
+      .check();
+  
+    const inputIdMap = {
+      B: '#beforeEndBill input',
+      A: '#afterOverDue input'
+    };
+  
+    const inputLocator = page.locator(inputIdMap[radioValue]);
+  
+    await inputLocator.waitFor({ state: 'visible' });
+    await inputLocator.fill(inputValue);
+
+  }
+  
 
 
-module.exports = { radioButtonSelectDevice, radioButtonNegoFlag, radioButtonWocFlag, radioButtonExemptFlag };
+
+
+
+
+module.exports = { radioButtonSelectDevice, radioButtonNegoFlag, radioButtonWocFlag, radioButtonExemptFlag, radioOptionInBillCycle };

@@ -21,7 +21,6 @@ function resolveMsgId(input, mode = 'fixed') {
 
 
 
-
   async function selectMsgId(page, buttonSelector, msgId) {
     await page.locator(buttonSelector).click();
   
@@ -38,8 +37,6 @@ function resolveMsgId(input, mode = 'fixed') {
 
 
   
-  
-  
   async function handleSecondFlow(page) {
   
     await page.click('#messageIdFbb');
@@ -49,7 +46,7 @@ function resolveMsgId(input, mode = 'fixed') {
   
     while (attempt < maxAttempt) {
       attempt++;
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(200);
   
       // ======================
       // 1. Handle Warning
@@ -63,7 +60,7 @@ function resolveMsgId(input, mode = 'fixed') {
         console.log(`Warning detected (${attempt})`);
   
         await warning.getByRole('button', { name: /close/i }).click();
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(200);
         continue;
       }
   

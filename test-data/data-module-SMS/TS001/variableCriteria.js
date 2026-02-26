@@ -51,7 +51,25 @@ const EXEMPT_OPTIONS ={
   NotExempt: 'N',
   ALL: 'A'
 
-}  
+}
 
 
-module.exports = { CRITERIA_TYPE, DEVICE_OPTIONS, NEGO_OPTIONS, WOC_OPTIONS, EXEMPT_OPTIONS,  todayPlusDaysLocalYYYYMMDD };
+
+const runTimeOptions ={
+  Daily: 'D',
+  Weekly: 'W',
+  BillCycle: 'B',
+  OneTimeOnly: 'O',
+  Monthly: 'M'
+}
+
+
+
+
+module.exports = { CRITERIA_TYPE, 
+  DEVICE_OPTIONS, 
+  NEGO_OPTIONS, 
+  WOC_OPTIONS, 
+  EXEMPT_OPTIONS,  
+  todayPlusDaysLocalYYYYMMDD, 
+  runTimeOptions };

@@ -1,15 +1,21 @@
+
 const { 
         CRITERIA_TYPE,
         DEVICE_OPTIONS, 
         NEGO_OPTIONS,
         WOC_OPTIONS,
         EXEMPT_OPTIONS,  
-        todayPlusDaysLocalYYYYMMDD
+        todayPlusDaysLocalYYYYMMDD,
+        runTimeOptions
         } = require('../TS001/variableCriteria');
 
+const today = new Date().toISOString().split('T')[0];
 
 
-module.exports = {
+
+
+const datasets = {
+
   
  A: {
 
@@ -207,8 +213,18 @@ module.exports = {
                 todayPlusDaysLocalYYYYMMDD(0),
                 //'2026-01-21'            
                 
-    },    
-
+    },
+    
+    BAStatusField: {
+        value: [
+            //'Select All',
+            'ALL',
+            // 'Active',
+            // 'Inactive',
+            // 'Marked For Inactive'
+            
+        ]
+    },
 
 
     NegoRadioButton:{
@@ -302,16 +318,78 @@ module.exports = {
         
     },
 
-    MobileStatusModeTSC: {
+    DueDay: {
         value:
             //'TSC',
-            'ALL'
+            '1'
         
     },
-    
 
+    ProductGroup: {
+        value:[
+            //'Select All',
+            //'ALL',
+            'NATURE : ProductGroup',
+            'PREFIX : ProductGroup'
+        ]
         
+    },
+
+    MobileStatusModeTSC: {
+        value: 'ALL'
+        
+    },
+
+    Priority: {
+        value: '2'
+        
+    },
+
+    runTimeSelect: {
+        //value: runTimeOptions.Daily 
+        //value: runTimeOptions.Weekly
+        //value: runTimeOptions.BillCycle
+        //value: runTimeOptions.OneTimeOnly
+        value: runTimeOptions.Monthly
+    },
     
+    Weekly: {
+        // value: 'Sunday',
+        value: 'Monday',
+        // value: 'Tuesday',
+        // value: 'Wednesday',
+        // value: 'Thursday',
+        // value: 'Saturday',
+
+    },
+
+    BillCycleNo: {
+        value: '11', //11-18
+
+    },
+    BillCycleBeforeOrAfter: {
+        value: 'B', 
+        //AfterOverDue: 'A'
+    },
+    BillCycleValueDay: {
+        value: '10', 
+        
+    },
+
+    OneTimeOnlyDate: {
+        value: '2024-01-03'
+        //dateValue: today
+
+
+    },
+
+    Monthly:{
+        value: '26'
+    },
+
+    lastDayOfMonthFlag:{
+        value: false
+    },
 
 
 
@@ -332,3 +410,15 @@ module.exports = {
 
 
 }
+
+
+
+const key = process.env.TESTDATA || 'A'; 
+
+if (!datasets[key]) {
+  throw new Error(`TESTDATA "${key}" not found`);
+}
+
+module.exports = {
+  value: datasets[key]
+};
