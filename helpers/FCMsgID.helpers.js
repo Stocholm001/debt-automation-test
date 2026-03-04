@@ -46,7 +46,7 @@ function resolveMsgId(input, mode = 'fixed') {
   
     while (attempt < maxAttempt) {
       attempt++;
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(0);
   
       // ======================
       // 1. Handle Warning
@@ -60,7 +60,7 @@ function resolveMsgId(input, mode = 'fixed') {
         console.log(`Warning detected (${attempt})`);
   
         await warning.getByRole('button', { name: /close/i }).click();
-        await page.waitForTimeout(200);
+        await page.waitForTimeout(0);
         continue;
       }
   
@@ -85,7 +85,7 @@ function resolveMsgId(input, mode = 'fixed') {
         await submitBtn.click();
   
         // รอแค่ให้ submit clickable ใหม่ หรือ overlay เปลี่ยน
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(0);
   
         continue;
       }

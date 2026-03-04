@@ -105,8 +105,11 @@ projects: [
   // DB Test
   // =============================
   {
-    name: 'db',
-    testMatch: /.*\.db\.spec\.js/,
+    name: 'DB',
+    testDir: './tests/module-SMS',
+    use: {
+      browserName: 'chromium',
+    },
   },
 ],
 

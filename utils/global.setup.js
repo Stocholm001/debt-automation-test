@@ -15,7 +15,7 @@ export default async () => {
   await page.goto(process.env.APP_URL, { waitUntil: 'networkidle' });
   
   console.log('USERNAME:', process.env.APP_USERNAME);
-  console.log('PASSWORD:', process.env.APP_PASSWORD);
+  //console.log('PASSWORD:', process.env.APP_PASSWORD);
 
   await page.fill('#username', process.env.APP_USERNAME);
   await page.fill('#password', process.env.APP_PASSWORD);

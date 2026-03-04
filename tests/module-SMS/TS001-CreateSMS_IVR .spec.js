@@ -298,54 +298,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     await page.locator('#assignJob').selectOption(data.AssignJobField.value);
 
 
-    //Msg ID (Main) * 
-    // await page.locator('#messageId').click();
-    // async function MsgIDmain(page, text) {
-    //   await page
-    //     .locator('tr', {hasText: text})
-    //     .locator('input[type=checkbox]')
-    //     .check();
-    // }
 
-    
-    // await MsgIDmain(page, data.MsgID.Main);
-    // await page.getByRole('button', {name: ' Submit '}).click();
-    
- 
-    // // Msg ID (Second): ทำเฉพาะตอนเป็น Mandatory*
-    // const msgSecondLabel = page.locator('label', { hasText: 'Msg ID (Second)' });
-    // const isMsgSecondRequired = await msgSecondLabel.locator('text=*').isVisible().catch(() => false);
-    
-    // if (isMsgSecondRequired) {
-    // // เปิด popup เลือก Msg ID (Second)
-    // await page.locator('#messageIdFbb').click();
-    
-    // const msgIds = [data.MsgID.Second];
-    // for (const id of msgIds) {
-    //   await page.locator('tr', { hasText: id })
-    //   .locator('input[type="checkbox"]')
-    //   .first()
-    //   .check();
-    
-    //   await page.getByRole('button', { name: /Submit/i }).click();
-    
-    //   // ถ้าเจอ Data not found > ปิด dialog ของมัน แล้วไปตัวถัดไป
-    //   const warn = page.locator('mat-dialog-container', {
-    //   has: page.getByText(/Data not found/i),
-    //   });
-    
-    //   if (await warn.isVisible().catch(() => false)) {
-    //   await warn.getByRole('button', { name: /^Close$/i }).click();
-    //   await warn.waitFor({ state: 'hidden', timeout: 10_000 });
-    //   continue;
-    //   }
-    
-    //   // รอ popup company type ถัดไปพร้อม (ถ้ามี)
-    //   await page.getByRole('button', { name: /Submit/i })
-    //   .waitFor({ state: 'visible', timeout: 15_000 })
-    //   .catch(() => {});
-    //   }
-    // }
     const msgId = data.SendIVRRobotFlag.value
     ? data.MsgID.MainIvrRobotTrue
     : data.MsgID.MainIvrRobotFalse
@@ -359,8 +312,6 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
     await handleSecondFlow(page);
     
     
-    
-
       //Due Day Field
       await page.getByText('Add criteria').click();
       await page.locator('#dueDay input').fill(data.DueDay.value);
@@ -466,6 +417,7 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
 				input.dispatchEvent(new Event('change', { bubbles: true }));
 				input.dispatchEvent(new Event('blur', { bubbles: true }));
 			},{today});
+      console.log('today:', today);
 
 
     //Run Time option
@@ -488,8 +440,10 @@ test('@TC001 Add Criteria DMSTE004', async ({page}) => {
         await setOneTimeOnlyDate(page, data.OneTimeOnlyDate.value );
 
       }else if(data.runTimeSelect.value === 'M'){
+      const todayy = new Date().getDate();
+      console.log('todayy:', todayy)
       await radioButtonrunTimeFlag(page, data.runTimeSelect.value);
-      await selectRunMonth(page, data.Monthly.value);
+      await selectRunMonth(page, String(todayy));
       if(data.lastDayOfMonthFlag.value === true){
         await page.locator('#lastDayOfMonthFlag-input').check();
         }
